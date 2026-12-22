@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset="1" stop-color="#e2a93a"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2468"/><stop offset="1" stop-color="#14123a"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <g stroke="#e8b947" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(12 21 54)">
+      <path d="M14 14 H28 L26.5 34 Q21 40 15.5 34 Z" fill="url(#g)"/>
+      <path d="M21 39 V52 M14 53 H28" fill="none"/>
+    </g>
+    <g transform="rotate(-12 43 54)">
+      <path d="M36 14 H50 L48.5 34 Q43 40 37.5 34 Z" fill="url(#g)"/>
+      <path d="M43 39 V52 M36 53 H50" fill="none"/>
+    </g>
+  </g>
+  <g fill="#fff6cf">
+    <circle cx="32" cy="9" r="2"/><circle cx="26" cy="21" r="1.2"/><circle cx="38" cy="22" r="1.4"/><circle cx="19" cy="7" r="1"/><circle cx="46" cy="8" r="1.2"/>
+  </g>
+  <path d="M32 2 L33.6 6.4 L38 8 L33.6 9.6 L32 14 L30.4 9.6 L26 8 L30.4 6.4 Z" fill="#fff6cf" transform="translate(0 -1) scale(1)"/>
+</svg>
