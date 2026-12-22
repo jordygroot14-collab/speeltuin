@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isHost() {
+      return signedIn() && exists(/databases/$(database)/documents/hosts/$(request.auth.uid));
+    }
+
+    // De pincode staat in secret/pin (veld "pin"); alleen de regels zelf kunnen die lezen.
+    match /secret/{doc} {
+      allow read, write: if false;
+    }
+
+    // Wie de juiste pincode kent, wordt quizmaster.
+    match /hosts/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.pin == get(/databases/$(database)/documents/secret/pin).data.pin;
+      allow delete: if false;
+    }
+
+    // Quizstatus, scores, vragen: iedereen leest, alleen de quizmaster schrijft.
+    match /quiz/{doc} {
+      allow read: if signedIn();
+      allow write: if isHost();
+    }
+
+    // Teams: een team beheert zijn eigen document, de quizmaster alles.
+    match /teams/{id} {
+      allow read: if signedIn();
+      allow create, update: if isHost() || (signedIn() && request.auth.uid == id);
+      allow delete: if isHost();
+    }
+
+    // Antwoorden: een team ziet en schrijft alleen zijn eigen antwoorden, de quizmaster alles.
+    match /answers/{id} {
+      allow read: if isHost() || (signedIn() && request.auth.uid == id);
+      allow create, update: if isHost() || (signedIn() && request.auth.uid == id);
+      allow delete: if isHost();
+    }
+  }
+}
