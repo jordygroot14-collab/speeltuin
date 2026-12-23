@@ -530,7 +530,7 @@ const BASE = [
   {id:"l357", name:"Venezia", alias:["Venezia FC", "Venetië"], reg:"EU",land:"Italië"},
   {id:"l358", name:"Panathinaikos", alias:["Panathinaikos"],reg:"EU",land:"Griekenland"},
   {id:"l359", name:"Villarreal", alias:["Villarreal CF"], reg:"EU",land:"Spanje"},
-  {id:"l360", name:"Real Madrid", alias:["Real"], reg:"EU",land:"Spanje"},
+  {id:"l360", name:"Real Madrid", alias:[], reg:"EU",land:"Spanje"},
   {id:"l361", name:"Sheriff Tiraspol", alias:["Sheriff"],reg:"EU",land:"Moldavië"},
   {id:"l362", name:"FCSB", alias:["Steaua Boekarest", "Steaua Bucuresti", "Steaua"],reg:"EU",land:"Roemenië"},
   {id:"l363", name:"Barracas Central", alias:["Barracas"],reg:"WW",land:"Argentinië"},
@@ -612,6 +612,7 @@ const BASE = [
 ];
 
 /* ---------- opslag ---------- */
+const DATA_REV = '2026-12-24a';   // ophogen zodra Claude wijzigingen heeft verwerkt
 const KEY = 'logoquiz.v1';
 let store = {edits:{}, custom:[], stats:{best:null, played:0}, board:[], lastName:''};
 let storageOk = true;
@@ -1021,11 +1022,48 @@ function admin(focusId) {
   <p class="lede" style="max-width:none">Per club kun je ook het label (Europees of Wereld) en het land aanpassen. <a href="https://claude.ai/artifact/U7uZ3cSbtBifw9SDajahaF" target="_blank" rel="noopener" style="color:inherit">Open het overzicht met alle logo's</a>, handig om snel te controleren.</p>
   <details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700">Lijst van alle clubs (naam, label, land)</summary>
     <textarea id="lijst" readonly style="width:100%;height:160px;margin-top:8px;font-size:13px;border-radius:10px;padding:8px;box-sizing:border-box"></textarea></details>
+  <div class="panel" style="margin:0 0 16px" id="share">
+    <h2 style="margin:0 0 6px;font-size:20px">Deel wijzigingen met Claude</h2>
+    <p class="lede" style="max-width:none;margin:0 0 10px" id="shareInfo"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="shareBtn" type="button">Kopieer wijzigingen</button><button class="btn ghost" id="clearBtn" type="button">Verwerkt, wis lokale wijzigingen</button></div>
+    <textarea id="shareTxt" readonly style="display:none;width:100%;height:120px;margin-top:8px;font-size:12px;border-radius:10px;padding:8px;box-sizing:border-box"></textarea>
+  </div>
   <ul class="rows" id="rows">${sorted.map(rowHtml).join('')}</ul>
   <p style="margin-top:22px"><button class="link" id="reset" type="button">Alles terugzetten naar het begin</button></p>`;
   adminMsg = '';
   const fillList = () => { document.getElementById('lijst').value = 'id;club;label;land\n' + items().map(x => [x.id, x.name, x.reg === 'EU' ? 'Europees' : x.reg === 'WW' ? 'Wereld' : '', x.land].join(';')).join('\n'); };
   fillList(); document.getElementById('rows').addEventListener('input', fillList);
+  const shareData = () => {
+    const ch = [];
+    Object.keys(store.edits).forEach(id => {
+      const e = store.edits[id], b = BASE.find(x => x.id === id); if (!b) return;
+      const o = {id, club:b.name}; let n = 0;
+      ['name','alias','reg','land'].forEach(k => { if (e[k] !== undefined && JSON.stringify(e[k]) !== JSON.stringify(k === 'alias' ? b.alias : (b[k] || ''))) { o[k] = e[k]; n++; } });
+      if (n) ch.push(o);
+    });
+    const nieuw = store.custom.map(c => ({id:c.id, name:c.name, alias:c.alias || [], reg:c.reg || '', land:c.land || '', let_op:'logobestand los sturen'}));
+    return {ch, nieuw};
+  };
+  const refreshShare = () => {
+    const {ch, nieuw} = shareData(), tot = ch.length + nieuw.length;
+    document.getElementById('shareInfo').textContent = tot ? `${ch.length} aangepaste ${ch.length === 1 ? 'club' : 'clubs'}${nieuw.length ? ` en ${nieuw.length} nieuw${nieuw.length === 1 ? '' : 'e'} (eigen logo's moet je los sturen)` : ''}. Kopieer en plak het in de chat met Claude.` : 'Geen lokale wijzigingen. Je zit op dezelfde versie als Claude.';
+    document.getElementById('shareBtn').disabled = !tot;
+  };
+  refreshShare(); document.getElementById('rows').addEventListener('input', refreshShare); document.getElementById('rows').addEventListener('change', refreshShare);
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    const {ch, nieuw} = shareData();
+    const txt = 'LOGOQUIZ-WIJZIGINGEN rev ' + DATA_REV + '\n' + JSON.stringify({rev:DATA_REV, wijzigingen:ch, nieuw});
+    const ta = document.getElementById('shareTxt'); ta.value = txt; ta.style.display = 'block';
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { try { ta.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+    document.getElementById('shareBtn').textContent = ok ? 'Gekopieerd, plak het in de chat' : 'Kopieer de tekst hieronder zelf';
+    setTimeout(() => { document.getElementById('shareBtn').textContent = 'Kopieer wijzigingen'; }, 4000);
+  });
+  const clr = document.getElementById('clearBtn'); let clrArmed = false;
+  clr.addEventListener('click', () => {
+    if (!clrArmed) { clrArmed = true; clr.textContent = 'Zeker? Alleen doen als Claude ze verwerkt heeft'; setTimeout(() => { clrArmed = false; clr.textContent = 'Verwerkt, wis lokale wijzigingen'; }, 5000); return; }
+    store.edits = {}; store.custom = []; save(); admin();
+  });
   document.getElementById('back').addEventListener('click', home);
   const rows = document.getElementById('rows');
   rows.addEventListener('input', e => {
