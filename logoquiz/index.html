@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logoquiz Voetbal</title>
+<meta name="theme-color" content="#0f3b2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Logoquiz">
+
+<meta name="claude:search" content="Een quiz waarin je clublogo's van voetbalteams herkent zonder naam. Je typt de naam van de club in een invulveld en kleine spelfouten worden toegestaan. Donkergroen veld met krijtlijnen. Ook te vinden als logo quiz, club badge quiz of wapenquiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: donker grasveld, krijtlijnen als kader, logo op een witte kaart in de middencirkel, geel als enige accent. */
+:root{
+  --pitch:#0f3b2b; --pitch-2:#124331; --chalk:#f1eee3; --ink:#14201a; --paper:#f7f3e6; --flood:#f4d03f;
+  --good:#1f8f55; --bad:#c9392f; --warn:#b97a00;
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+html{height:100%}
+body{margin:0;min-height:100%;background-color:var(--pitch);
+  background-image:repeating-linear-gradient(90deg,var(--pitch) 0 72px,var(--pitch-2) 72px 144px);
+  color:var(--chalk);font:400 17px/1.5 var(--body);-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;padding:20px 16px 48px;box-sizing:border-box}
+#app.wide{max-width:780px}
+h1,h2,.display{font-family:var(--display);font-weight:900;text-transform:uppercase;letter-spacing:.01em;line-height:.92;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{font:700 17px/1 var(--body);min-height:52px;padding:0 22px;border-radius:14px;border:2px solid transparent;cursor:pointer;transition:transform .08s ease}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--flood);color:#1b1a08}
+.btn.ghost{background:transparent;color:var(--chalk);border-color:rgba(241,238,227,.4)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.4;cursor:default}
+.link{background:none;border:0;color:var(--chalk);font:600 16px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:3px}
+input[type=text]{font:600 19px var(--body);height:56px;width:100%;box-sizing:border-box;border-radius:14px;border:2px solid transparent;background:var(--paper);color:var(--ink);padding:0 16px}
+input::placeholder{color:#7b8379}
+</style>
+<style>
+/* Start */
+.home{display:flex;flex-direction:column;gap:22px;padding-top:12px}
+.title{font-size:clamp(76px,22vw,124px)}
+.title span{color:var(--flood);display:block}
+.lede{font-size:19px;max-width:30ch;margin:0}
+.panel{border:3px solid rgba(241,238,227,.3);border-radius:18px;padding:16px}
+.panel h2{font-size:26px;margin-bottom:12px}
+.bform{display:flex;gap:10px;flex-wrap:wrap}.bform input{flex:1 1 180px;width:auto}
+.btable{width:100%;border-collapse:collapse;font-size:17px}.btable th{text-align:left;font:600 13px var(--body);opacity:.7;text-transform:uppercase;letter-spacing:.06em;padding:6px 8px}.btable td{padding:10px 8px;border-top:1px solid rgba(241,238,227,.25)}.btable td:nth-child(1){font-family:var(--display);font-size:22px;width:36px}.btable td:nth-child(3),.btable td:nth-child(4){font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{font:700 17px var(--body);min-width:64px;height:48px;border-radius:999px;border:2px solid rgba(241,238,227,.4);background:transparent;color:var(--chalk);cursor:pointer;padding:0 18px}
+.chip[aria-pressed=true]{background:var(--chalk);color:var(--ink);border-color:var(--chalk)}
+.facts{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;opacity:.85}
+.note{background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px;font-size:15px}
+/* Vraag */
+.hud{display:flex;align-items:center;gap:14px}
+.hud .n{font:900 30px/1 var(--display);min-width:66px}
+.bar{flex:1;height:8px;border-radius:99px;background:rgba(241,238,227,.2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--flood);transition:width .3s ease}
+.hud .sc{font:900 30px/1 var(--display);min-width:66px;text-align:right}
+.sub{display:flex;justify-content:space-between;align-items:center;height:26px;margin-top:6px}
+.clock{font:700 22px/1 var(--display);letter-spacing:.04em;font-variant-numeric:tabular-nums;opacity:.9}
+.streak{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--flood)}
+.stage{position:relative;display:grid;place-items:center;aspect-ratio:1/1;max-width:400px;margin:6px auto 22px}
+.stage::before{content:"";position:absolute;inset:0;border:3px solid rgba(241,238,227,.28);border-radius:50%}
+.stage::after{content:"";position:absolute;left:-16px;right:-16px;top:50%;height:3px;background:rgba(241,238,227,.16)}
+.logo{position:relative;z-index:1;width:70%;aspect-ratio:1/1;background:#fff;border-radius:22px;display:grid;place-items:center;padding:5%;box-sizing:border-box;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.logo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+form.ans{display:flex;flex-direction:column;gap:10px}
+.tools{display:flex;gap:10px;margin-top:10px}
+.tools .btn{flex:1;min-height:46px;font-size:16px}
+.hintbox{min-height:30px;margin-top:10px;font:700 20px/1.3 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--flood);white-space:pre-wrap;word-break:break-word}
+.fb{margin-top:6px;background:var(--paper);color:var(--ink);border-radius:14px;padding:14px 16px;border-left:8px solid var(--good)}
+.fb.bad{border-left-color:var(--bad)}
+.fb .big{font:900 30px/1 var(--display);text-transform:uppercase}
+.fb .big.bad{color:var(--bad)} .fb .big.good{color:var(--good)}
+.fb p{margin:6px 0 0;font-size:16px}
+.fb .ans-name{font-weight:700;font-size:19px}
+.fb .skiphint{font-size:13px;opacity:.65}
+</style>
+<style>
+/* Uitslag */
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:rgba(0,0,0,.26);border-radius:14px;padding:12px 12px 10px;min-width:0}
+.tile b{display:block;font:900 32px/1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:13px;opacity:.8;margin-top:4px;overflow-wrap:anywhere}
+.result{display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.score{font:900 clamp(88px,26vw,140px)/.85 var(--display)}
+.score small{font-size:.38em;opacity:.75;margin-left:6px}
+.miss-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.miss{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.26);border-radius:14px;padding:10px}
+.miss .t{width:56px;height:56px;border-radius:10px;background:#fff;display:grid;place-items:center;padding:4px;box-sizing:border-box;flex:none}
+.miss .t img{max-width:100%;max-height:100%;mix-blend-mode:multiply}
+.miss b{display:block;line-height:1.2}
+.miss span{font-size:14px;opacity:.8}
+.actions{display:flex;flex-direction:column;gap:10px}
+/* Beheer */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.top h1{font-size:44px}
+.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:14px;background:rgba(0,0,0,.26);border-radius:16px;padding:12px}
+.row .thumb{width:76px;height:76px;flex:none;border-radius:12px;background:#fff;display:grid;place-items:center;padding:6px;box-sizing:border-box}
+.row .thumb img{max-width:100%;max-height:100%;mix-blend-mode:multiply}
+.row .fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.row label{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85;display:flex;flex-direction:column;gap:4px}
+.row input[type=text]{height:46px;font-size:17px}
+.row select{height:46px;font-size:17px;border-radius:12px;padding:0 10px;border:0}
+.row .two{display:grid;grid-template-columns:140px 1fr;gap:8px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--chalk);color:var(--ink)}
+.pill.todo{background:var(--bad);color:#fff}
+.pill.guess{background:var(--flood);color:#1b1a08}
+.mini{font:700 14px var(--body);background:transparent;border:2px solid rgba(241,238,227,.4);color:var(--chalk);border-radius:99px;padding:4px 12px;cursor:pointer}
+.drop{display:flex;align-items:center;justify-content:center;text-align:center;border:3px dashed rgba(241,238,227,.45);border-radius:18px;padding:22px 16px;margin:6px 0 18px;cursor:pointer;font-weight:700}
+.drop.over{background:rgba(244,208,63,.15);border-color:var(--flood)}
+.warn{background:var(--warn);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+@media (max-width:420px){.row .thumb{width:60px;height:60px}}
+.lgs{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.lg{flex:1 1 84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:10px 6px 9px;border-radius:16px;border:2px solid rgba(241,238,227,.35);background:transparent;color:var(--chalk);cursor:pointer;font:inherit}
+.lg svg{display:block;width:auto}
+.lg b{font:700 21px var(--body);line-height:1}
+.lg small{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;opacity:.85;text-align:center;line-height:1.15}
+.lg[aria-pressed=true]{background:var(--chalk);color:var(--ink);border-color:var(--chalk)}
+.lg[disabled]{opacity:.3;cursor:not-allowed}
+.lg.champ{border-color:#e6c04a;flex-grow:1.4}
+.rgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rgb{flex:1 1 90px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:16px;border:2px solid rgba(241,238,227,.35);background:transparent;color:var(--chalk);cursor:pointer;font:inherit}
+.rgb b{font:700 15px var(--body)} .rgb small{font-size:11px;opacity:.8}
+.rgb[aria-pressed=true]{background:var(--chalk);color:var(--ink);border-color:var(--chalk)}
+.trophyhead{display:flex;align-items:center;gap:14px;margin:10px 0}
+.trophyhead b{font:700 22px var(--body)}
+.trophyhead small{display:block;opacity:.8;font-size:13px}
+</style>
+
+<div id="app"></div>
+
+<script>
+const BASE = [
+  {id:'l01', name:'Sturm Graz', alias:['SK Sturm Graz','Sturm'],reg:"EU",land:"Oostenrijk"},
+  {id:'l02', name:'Hapoel Tel Aviv', alias:['Hapoel Tel-Aviv','Hapoel'],reg:"EU",land:"Israël"},
+  {id:'l03', name:'Como', alias:['Como 1907','Como FC','Calcio Como'],reg:"EU",land:"Italië"},
+  {id:'l04', name:'Sjachtar Donetsk', alias:['Shakhtar Donetsk','Shakhtar','Sjachtar','Shachtar Donetsk'],reg:"EU",land:"Oekraïne"},
+  {id:'l05', name:'SC Freiburg', alias:['Freiburg'], reg:"EU",land:"Duitsland"},
+  {id:'l06', name:'FC Midtjylland', alias:['Midtjylland'],reg:"EU",land:"Denemarken"},
+  {id:'l07', name:'Pafos', alias:['Pafos FC','Paphos','AEP Pafos'],reg:"EU",land:"Cyprus"},
+  {id:'l08', name:'', alias:[]},
+  {id:'l09', name:'Levski Sofia', alias:['Levski','PFC Levski Sofia'],reg:"EU",land:"Bulgarije"},
+  {id:'l11', name:'Greuther Fürth', alias:['SpVgg Greuther Fürth','Fürth'],reg:"EU",land:"Duitsland"},
+  {id:'l12', name:'Eintracht Frankfurt', alias:['Frankfurt'],reg:"EU",land:"Duitsland"},
+  {id:'l13', name:'Torino', alias:['Torino FC','Turin'],reg:"EU",land:"Italië"},
+  {id:'l14', name:'Atlanta United', alias:['Atlanta United FC','Atlanta'],reg:"WW",land:"Verenigde Staten"},
+  {id:'l15', name:'Wisła Krakau', alias:['Wisła Kraków','Wisla Krakow','Wisla Krakau','Wisla'],reg:"EU",land:"Polen"},
+  {id:'l16', name:'River Plate', alias:['CA River Plate'],reg:"WW",land:"Argentinië"},
+  {id:'l17', name:'Peñarol', alias:['CA Peñarol'], reg:"WW",land:"Uruguay"},
+  {id:'l18', name:'Sheffield United', alias:['Sheffield Utd'],reg:"EU",land:"Engeland"},
+  {id:'l19', name:'Ipswich Town', alias:['Ipswich'],reg:"EU",land:"Engeland"},
+  {id:'l20', name:'Universidad Católica', alias:['Católica','CD Universidad Católica','U Católica'],reg:"WW",land:"Chili"},
+  {id:'l21', name:'FC Barcelona', alias:['Barcelona','Barça','Barca'],reg:"EU",land:"Spanje"},
+  {id:'l22', name:'Al-Ittihad', alias:['Al Ittihad','Ittihad','Al-Ittihad Jeddah','Al Ittihad Jeddah','Al Itihad'], reg:"WW",land:"Saoedi-Arabië"},
+  {id:'l23', name:'VfB Stuttgart', alias:['Stuttgart'],reg:"EU",land:"Duitsland"},
+  {id:'l25', name:'1. FC Heidenheim', alias:['Heidenheim','FC Heidenheim'],reg:"EU",land:"Duitsland"},
+  {id:'l26', name:'Valencia CF', alias:['Valencia'],reg:"EU",land:"Spanje"},
+  {id:'l27', name:'Al Ahly', alias:['Al-Ahly','Ahly','Al Ahly SC','Al Ahly Cairo'],reg:"WW",land:"Egypte"},
+  {id:'l28', name:'Fortaleza', alias:['Fortaleza EC'],reg:"WW",land:"Brazilië"},
+  {id:'l29', name:'Racing Santander', alias:['Racing de Santander','Real Racing Club','Racing Club Santander'],reg:"EU",land:"Spanje"},
+  {id:'l30', name:'AEK Larnaca', alias:['AEK Larnaka','AEK Larnaca FC','Larnaca'],reg:"EU",land:"Cyprus"},
+  {id:'l31', name:'Brentford', alias:['Brentford FC'],reg:"EU",land:"Engeland"},
+  {id:'l32', name:'Vitória Guimarães', alias:['Vitória SC','Vitória de Guimarães','Guimarães','Guimaraes'],reg:"EU",land:"Portugal"},
+  {id:'l33', name:'Kajrat Almaty', alias:['Kairat Almaty','Kairat','FC Kairat','Kajrat','Kairat Alma-Ata'],reg:"EU",land:"Kazachstan"},
+  {id:'l34', name:'RFS', alias:['Riga FS','RFS Riga','Rigas FS'],reg:"EU",land:"Letland"},
+  {id:'l35', name:'Schalke 04', alias:['Schalke','FC Schalke 04','S04'],reg:"EU",land:"Duitsland"},
+  {id:'l36', name:'Fortuna Düsseldorf', alias:['Düsseldorf','Fortuna','Fortuna 95','F95'],reg:"EU",land:"Duitsland"},
+  {id:'l37', name:'Fenerbahçe', alias:['Fenerbache','Fener'],reg:"EU",land:"Turkije"},
+  {id:'l38', name:'Colorado Rapids', alias:['Colorado'],reg:"WW",land:"Verenigde Staten"},
+  {id:'l39', name:'Union Berlijn', alias:['Union Berlin','1. FC Union Berlin','FC Union Berlin','Union'],reg:"EU",land:"Duitsland"},
+  {id:'l40', name:'AC Milan', alias:['Milan','A.C. Milan'],reg:"EU",land:"Italië"},
+  {id:"l41", name:"Granada", alias:["Granada CF"],reg:"EU",land:"Spanje"},
+  {id:"l42", name:"Galatasaray", alias:[],reg:"EU",land:"Turkije"},
+  {id:"l43", name:"FC Augsburg", alias:["Augsburg"], reg:"EU",land:"Duitsland"},
+  {id:"l44", name:"Rayo Vallecano", alias:["Rayo"],reg:"EU",land:"Spanje"},
+  {id:"l45", name:"Le Havre", alias:["Le Havre AC", "HAC"], reg:"EU",land:"Frankrijk"},
+  {id:"l46", name:"Flamengo", alias:["CR Flamengo"], reg:"WW",land:"Brazilië"},
+  {id:"l47", name:"Lokomotiv Moskou", alias:["Lokomotiv Moscow", "Lokomotiv"], reg:"EU",land:"Rusland"},
+  {id:"l48", name:"Millonarios", alias:["Millonarios FC"],reg:"WW",land:"Colombia"},
+  {id:"l49", name:"Tigre", alias:["CA Tigre"], reg:"WW",land:"Argentinië"},
+  {id:"l50", name:"Benfica", alias:["SL Benfica"], reg:"EU",land:"Portugal"},
+  {id:"l51", name:"Partizan Belgrado", alias:["Partizan", "Partizan Belgrade"], reg:"EU",land:"Servië"},
+  {id:"l52", name:"Middlesbrough", alias:["Boro"], reg:"EU",land:"Engeland"},
+  {id:"l53", name:"Parma", alias:["Parma Calcio"], reg:"EU",land:"Italië"},
+  {id:"l54", name:"Werder Bremen", alias:["Bremen"], reg:"EU",land:"Duitsland"},
+  {id:"l55", name:"Famalicão", alias:["FC Famalicão", "Famalicao"], reg:"EU",land:"Portugal"},
+  {id:"l56", name:"Guadalajara", alias:["Chivas", "Chivas Guadalajara", "CD Guadalajara"], reg:"WW",land:"Mexico"},
+  {id:"l57", name:"Slavia Praag", alias:["Slavia Prague", "Slavia"], reg:"EU",land:"Tsjechië"},
+  {id:"l58", name:"Las Palmas", alias:["UD Las Palmas"], reg:"EU",land:"Spanje"},
+  {id:"l59", name:"Blackburn Rovers", alias:["Blackburn"], reg:"EU",land:"Engeland"},
+  {id:"l60", name:"FC Cincinnati", alias:["Cincinnati"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l61", name:"Jablonec", alias:["FK Jablonec"],reg:"EU",land:"Tsjechië"},
+  {id:"l62", name:"Fredrikstad", alias:["Fredrikstad FK"],reg:"EU",land:"Noorwegen"},
+  {id:"l63", name:"Mallorca", alias:["RCD Mallorca"], reg:"EU",land:"Spanje"},
+  {id:"l64", name:"Lugano", alias:["FC Lugano"], reg:"EU",land:"Zwitserland"},
+  {id:"l65", name:"Ferencváros", alias:["Ferencvárosi", "Ferencvaros", "Ferencvárosi TC"],reg:"EU",land:"Hongarije"},
+  {id:"l66", name:"Monza", alias:["AC Monza"], reg:"EU",land:"Italië"},
+  {id:"l67", name:"Omonia Nicosia", alias:["Omonia"],reg:"EU",land:"Cyprus"},
+  {id:"l68", name:"Spartak Moskou", alias:["Spartak Moscow", "Spartak"],reg:"EU",land:"Rusland"},
+  {id:"l69", name:"Aalborg", alias:["AaB", "Aalborg BK"],reg:"EU",land:"Denemarken"},
+  {id:"l70", name:"Bournemouth", alias:["AFC Bournemouth"], reg:"EU",land:"Engeland"},
+  {id:"l71", name:"Internacional", alias:["SC Internacional"], reg:"WW",land:"Brazilië"},
+  {id:"l72", name:"Olympique Lyon", alias:["Olympique Lyonnais", "Lyon", "OL"], reg:"EU",land:"Frankrijk"},
+  {id:"l73", name:"Atlético Nacional", alias:["Atletico Nacional", "Nacional Medellín"], reg:"WW",land:"Colombia"},
+  {id:"l74", name:"FC Basel", alias:["Basel", "Bazel"], reg:"EU",land:"Zwitserland"},
+  {id:"l75", name:"Fiorentina", alias:["ACF Fiorentina"], reg:"EU",land:"Italië"},
+  {id:"l76", name:"Celtic", alias:["Celtic Glasgow"], reg:"EU",land:"Schotland"},
+  {id:"l77", name:"Real Salt Lake", alias:["RSL"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l78", name:"Inter", alias:["Internazionale", "Inter Milan", "Inter Milaan"], reg:"EU",land:"Italië"},
+  {id:"l79", name:"Hearts", alias:["Heart of Midlothian"], reg:"EU",land:"Schotland"},
+  {id:"l80", name:"Al-Ettifaq", alias:["Al Ettifaq", "Ettifaq"], reg:"WW",land:"Saoedi-Arabië"},
+  {id:"l81", name:"Stade Brest", alias:["Stade Brestois", "Brest"], reg:"EU",land:"Frankrijk"},
+  {id:"l82", name:"Lausanne-Sport", alias:["Lausanne Sport", "Lausanne"],reg:"EU",land:"Zwitserland"},
+  {id:"l83", name:"FC Porto", alias:["Porto"], reg:"EU",land:"Portugal"},
+  {id:"l84", name:"Osasuna", alias:["CA Osasuna"],reg:"EU",land:"Spanje"},
+  {id:"l85", name:"Brann", alias:["SK Brann"], reg:"EU",land:"Noorwegen"},
+  {id:"l86", name:"Slovan Bratislava", alias:["Slovan"],reg:"EU",land:"Slowakije"},
+  {id:"l87", name:"Borac Banja Luka", alias:["Borac"],reg:"EU",land:"Bosnië en Herzegovina"},
+  {id:"l88", name:"Servette", alias:["Servette Genève", "Servette FC"],reg:"EU",land:"Zwitserland"},
+  {id:"l89", name:"Başakşehir", alias:["Basaksehir", "Istanbul Basaksehir", "İstanbul Başakşehir"], reg:"EU",land:"Turkije"},
+  {id:"l90", name:"Frosinone", alias:["Frosinone Calcio"],reg:"EU",land:"Italië"},
+  {id:"l91", name:"Derby County", alias:["Derby"], reg:"EU",land:"Engeland"},
+  {id:"l92", name:"Western Sydney Wanderers", alias:["Western Sydney"], reg:"WW",land:"Australië"},
+  {id:"l93", name:"Manchester United", alias:["Man United", "Man Utd", "Manchester Utd"], reg:"EU",land:"Engeland"},
+  {id:"l94", name:"Orlando Pirates", alias:["Pirates"], reg:"WW",land:"Zuid-Afrika"},
+  {id:"l95", name:"Millwall", alias:["Millwall FC"], reg:"EU",land:"Engeland"},
+  {id:"l96", name:"Al-Qadsiah", alias:["Al Qadsiah", "Qadsiah"],reg:"WW",land:"Saoedi-Arabië"},
+  {id:"l97", name:"Stoke City", alias:["Stoke"],reg:"EU",land:"Engeland"},
+  {id:"l98", name:"Manchester City", alias:["Man City"], reg:"EU",land:"Engeland"},
+  {id:"l99", name:"Stade Reims", alias:["Stade de Reims", "Reims"], reg:"EU",land:"Frankrijk"},
+  {id:"l100", name:"Cremonese", alias:["US Cremonese"],reg:"EU",land:"Italië"},
+  {id:"l101", name:"Sporting Lissabon", alias:["Sporting Lisbon", "Sporting CP", "Sporting"], reg:"EU",land:"Portugal"},
+  {id:"l102", name:"Zorja Loehansk", alias:["Zorya Luhansk", "Zorya", "Zorja"],reg:"EU",land:"Oekraïne"},
+  {id:"l103", name:"Paris Saint-Germain", alias:["PSG", "Paris SG"],reg:"EU",land:"Frankrijk"},
+  {id:"l104", name:"Club Nacional (Uruguay)", alias:["Nacional", "Club Nacional", "Nacional Montevideo"], reg:"WW",land:"Uruguay"},
+  {id:"l105", name:"Zenit Sint-Petersburg", alias:["Zenit", "Zenit St. Petersburg", "Zenit Sint Petersburg"],reg:"EU",land:"Rusland"},
+  {id:"l106", name:"Genk", alias:["KRC Genk"],reg:"EU",land:"België"},
+  {id:"l107", name:"Vissel Kobe", alias:["Vissel"], reg:"WW",land:"Japan"},
+  {id:"l108", name:"Melbourne City", alias:["Melbourne City FC"],reg:"WW",land:"Australië"},
+  {id:"l109", name:"Chicago Fire", alias:["Chicago"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l110", name:"Paderborn", alias:["SC Paderborn 07"], reg:"EU",land:"Duitsland"},
+  {id:"l111", name:"AIK", alias:["AIK Stockholm"], reg:"EU",land:"Zweden"},
+  {id:"l112", name:"FC Kopenhagen", alias:["Copenhagen", "Kopenhagen", "FC Copenhagen"], reg:"EU",land:"Denemarken"},
+  {id:"l113", name:"Aris Limassol", alias:["Aris Limasol", "Aris"], reg:"EU",land:"Cyprus"},
+  {id:"l114", name:"Real Oviedo", alias:["Oviedo"],reg:"EU",land:"Spanje"},
+  {id:"l115", name:"Atlético Madrid", alias:["Atletico Madrid", "Atleti"], reg:"EU",land:"Spanje"},
+  {id:"l116", name:"Wrexham", alias:["Wrexham AFC"], reg:"EU",land:"Wales"},
+  {id:"l117", name:"Maribor", alias:["NK Maribor"],reg:"EU",land:"Slovenië"},
+  {id:"l118", name:"Sporting Kansas City", alias:["Sporting KC", "Kansas City"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l119", name:"Andorra", alias:["FC Andorra"],reg:"EU",land:"Andorra"},
+  {id:"l120", name:"Espérance Tunis", alias:["Esperance Tunis", "Esperance", "Espérance de Tunis"], reg:"WW",land:"Tunesië"},
+  {id:"l121", name:"Coventry City", alias:["Coventry"], reg:"EU",land:"Engeland"},
+  {id:"l122", name:"Club Brugge", alias:["Brugge"], reg:"EU",land:"België"},
+  {id:"l123", name:"Hajduk Split", alias:["Hajduk"],reg:"EU",land:"Kroatië"},
+  {id:"l124", name:"Bastia", alias:["SC Bastia"],reg:"EU",land:"Frankrijk"},
+  {id:"l125", name:"West Bromwich Albion", alias:["West Brom", "West Bromwich"],reg:"EU",land:"Engeland"},
+  {id:"l126", name:"Djurgårdens IF", alias:["Djurgården", "Djurgardens", "Djurgarden"],reg:"EU",land:"Zweden"},
+  {id:"l127", name:"Cruzeiro", alias:["Cruzeiro EC"], reg:"WW",land:"Brazilië"},
+  {id:"l128", name:"Sassuolo", alias:["US Sassuolo"], reg:"EU",land:"Italië"},
+  {id:"l129", name:"Chelsea", alias:["Chelsea FC"], reg:"EU",land:"Engeland"},
+  {id:"l130", name:"St. Louis City", alias:["St. Louis", "St Louis City", "Saint Louis City"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l131", name:"AS Saint-Étienne", alias:["Saint-Étienne", "Saint Etienne", "Sint-Étienne"],reg:"EU",land:"Frankrijk"},
+  {id:"l132", name:"Jeonbuk Hyundai Motors", alias:["Jeonbuk", "Jeonbuk Motors"],reg:"WW",land:"Zuid-Korea"},
+  {id:"l133", name:"Rosenborg", alias:["Rosenborg BK"], reg:"EU",land:"Noorwegen"},
+  {id:"l134", name:"RB Leipzig", alias:["Leipzig", "Red Bull Leipzig"],reg:"EU",land:"Duitsland"},
+  {id:"l135", name:"Bodø/Glimt", alias:["Bodo/Glimt", "Bodø Glimt", "Bodo Glimt", "Glimt"], reg:"EU",land:"Noorwegen"},
+  {id:"l136", name:"Hull City", alias:["Hull"], reg:"EU",land:"Engeland"},
+  {id:"l137", name:"FC Groningen", alias:["Groningen"],reg:"EU",land:"Nederland"},
+  {id:"l138", name:"Jagiellonia Białystok", alias:["Jagiellonia", "Jagiellonia Bialystok"], reg:"EU",land:"Polen"},
+  {id:"l139", name:"Levante", alias:["Levante UD"], reg:"EU",land:"Spanje"},
+  {id:"l140", name:"Genoa", alias:["Genoa CFC"],reg:"EU",land:"Italië"},
+  {id:"l141", name:"Dinamo Minsk", alias:["Dynamo Minsk"],reg:"EU",land:"Wit-Rusland"},
+  {id:"l142", name:"AS Monaco", alias:["Monaco"], reg:"EU",land:"Monaco"},
+  {id:"l143", name:"Deportivo Cali", alias:["Deportivo Cali"], reg:"WW",land:"Colombia"},
+  {id:"l144", name:"Malmö FF", alias:["Malmö", "Malmo", "Malmo FF"], reg:"EU",land:"Zweden"},
+  {id:"l145", name:"Napoli", alias:["SSC Napoli", "Napels"],reg:"EU",land:"Italië"},
+  {id:"l146", name:"Wolfsberger AC", alias:["Wolfsberger", "WAC", "Wolfsberg"],reg:"EU",land:"Oostenrijk"},
+  {id:"l147", name:"Celje", alias:["NK Celje"], reg:"EU",land:"Slovenië"},
+  {id:"l148", name:"Pachuca", alias:["CF Pachuca"], reg:"WW",land:"Mexico"},
+  {id:"l149", name:"Málaga", alias:["Malaga", "Málaga CF"],reg:"EU",land:"Spanje"},
+  {id:"l150", name:"Rosario Central", alias:["Central Rosario"],reg:"WW",land:"Argentinië"},
+  {id:"l151", name:"KV Mechelen", alias:["Mechelen"],reg:"EU",land:"België"},
+  {id:"l152", name:"Kaizer Chiefs", alias:["Kaizer Chiefs"], reg:"WW",land:"Zuid-Afrika"},
+  {id:"l153", name:"HJK Helsinki", alias:["HJK", "Helsinki"],reg:"EU",land:"Finland"},
+  {id:"l154", name:"Young Boys", alias:["BSC Young Boys", "YB"], reg:"EU",land:"Zwitserland"},
+  {id:"l155", name:"Roebin Kazan", alias:["Rubin Kazan", "Rubin", "Roebin"],reg:"EU",land:"Rusland"},
+  {id:"l156", name:"Bahia", alias:["EC Bahia"],reg:"WW",land:"Brazilië"},
+  {id:"l157", name:"West Ham United", alias:["West Ham"],reg:"EU",land:"Engeland"},
+  {id:"l158", name:"Monterrey", alias:["CF Monterrey", "Rayados"], reg:"WW",land:"Mexico"},
+  {id:"l159", name:"Angers", alias:["Angers SCO"],reg:"EU",land:"Frankrijk"},
+  {id:"l160", name:"Cagliari", alias:["Cagliari Calcio"], reg:"EU",land:"Italië"},
+  {id:"l161", name:"Nantes", alias:["FC Nantes"],reg:"EU",land:"Frankrijk"},
+  {id:"l162", name:"Vancouver Whitecaps", alias:["Whitecaps", "Vancouver"], reg:"WW",land:"Canada"},
+  {id:"l163", name:"Borussia Dortmund", alias:["Dortmund", "BVB"], reg:"EU",land:"Duitsland"},
+  {id:"l164", name:"Toluca", alias:["Deportivo Toluca"],reg:"WW",land:"Mexico"},
+  {id:"l165", name:"Braga", alias:["SC Braga", "Sporting Braga"], reg:"EU",land:"Portugal"},
+  {id:"l166", name:"Hapoel Beër Sheva", alias:["Hapoel Beer Sheva", "Hapoel Be'er Sheva", "Hapoel Beersheba"],reg:"EU",land:"Israël"},
+  {id:"l167", name:"Inter Miami", alias:["Inter Miami CF"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l168", name:"Swansea City", alias:["Swansea"],reg:"EU",land:"Wales"},
+  {id:"l169", name:"Elversberg", alias:["SV Elversberg"], reg:"EU",land:"Duitsland"},
+  {id:"l170", name:"Huracán", alias:["Club Atlético Huracán", "Huracan"], reg:"WW",land:"Argentinië"},
+  {id:"l171", name:"Darmstadt", alias:["Darmstadt 98", "SV Darmstadt 98"],reg:"EU",land:"Duitsland"},
+  {id:"l172", name:"Real Betis", alias:["Betis"],reg:"EU",land:"Spanje"},
+  {id:"l173", name:"Girona", alias:["Girona FC"],reg:"EU",land:"Spanje"},
+  {id:"l174", name:"Bologna", alias:["Bologna FC"], reg:"EU",land:"Italië"},
+  {id:"l175", name:"Feyenoord", alias:["Feyenoord Rotterdam"],reg:"EU",land:"Nederland"},
+  {id:"l176", name:"Ulsan", alias:["Ulsan HD", "Ulsan Hyundai"],reg:"WW",land:"Zuid-Korea"},
+  {id:"l177", name:"Empoli", alias:["Empoli FC"],reg:"EU",land:"Italië"},
+  {id:"l178", name:"Viktoria Pilsen", alias:["Viktoria Plzeň", "Viktoria Plzen", "Plzeň", "Plzen"],reg:"EU",land:"Tsjechië"},
+  {id:"l179", name:"Hannover 96", alias:["Hannover"],reg:"EU",land:"Duitsland"},
+  {id:"l180", name:"Ajaccio", alias:["AC Ajaccio"], reg:"EU",land:"Frankrijk"},
+  {id:"l181", name:"Go Ahead Eagles", alias:["GA Eagles", "Go Ahead"],reg:"EU",land:"Nederland"},
+  {id:"l182", name:"Lazio", alias:["SS Lazio"], reg:"EU",land:"Italië"},
+  {id:"l183", name:"Vasco da Gama", alias:["Vasco"],reg:"WW",land:"Brazilië"},
+  {id:"l184", name:"Holstein Kiel", alias:["Kiel"], reg:"EU",land:"Duitsland"},
+  {id:"l185", name:"Anderlecht", alias:["RSC Anderlecht"], reg:"EU",land:"België"},
+  {id:"l186", name:"VfL Wolfsburg", alias:["Wolfsburg"],reg:"EU",land:"Duitsland"},
+  {id:"l187", name:"Independiente Medellín", alias:["Independiente Medellin", "Medellín", "DIM"], reg:"WW",land:"Colombia"},
+  {id:"l188", name:"Wolverhampton Wanderers", alias:["Wolverhampton", "Wolves"],reg:"EU",land:"Engeland"},
+  {id:"l189", name:"Al-Shabab", alias:["Al Shabab"], reg:"WW",land:"Saoedi-Arabië"},
+  {id:"l190", name:"Tigres UANL", alias:["Tigres"], reg:"WW",land:"Mexico"},
+  {id:"l191", name:"FC Zürich", alias:["Zürich", "Zurich", "FC Zurich"], reg:"EU",land:"Zwitserland"},
+  {id:"l192", name:"Breiðablik", alias:["Breidablik"],reg:"EU",land:"IJsland"},
+  {id:"l193", name:"Mjällby", alias:["Mjallby", "Mjällby AIF"], reg:"EU",land:"Zweden"},
+  {id:"l194", name:"Columbus Crew", alias:["Columbus"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l195", name:"Colo-Colo", alias:["Colo Colo"], reg:"WW",land:"Chili"},
+  {id:"l196", name:"Cádiz", alias:["Cadiz", "Cádiz CF"],reg:"EU",land:"Spanje"},
+  {id:"l197", name:"Elche", alias:["Elche CF"],reg:"EU",land:"Spanje"},
+  {id:"l198", name:"Brøndby", alias:["Brondby", "Brøndby IF"],reg:"EU",land:"Denemarken"},
+  {id:"l199", name:"Al-Taawoun", alias:["Al Taawoun", "Taawoun"],reg:"WW",land:"Saoedi-Arabië"},
+  {id:"l200", name:"Lens", alias:["RC Lens"], reg:"EU",land:"Frankrijk"},
+  {id:"l201", name:"Heerenveen", alias:["SC Heerenveen"],reg:"EU",land:"Nederland"},
+  {id:"l202", name:"Eibar", alias:["SD Eibar"],reg:"EU",land:"Spanje"},
+  {id:"l203", name:"Palmeiras", alias:["SE Palmeiras"], reg:"WW",land:"Brazilië"},
+  {id:"l204", name:"Spartak Trnava", alias:["Trnava"],reg:"EU",land:"Slowakije"},
+  {id:"l205", name:"Al-Ahli", alias:["Al Ahli","Al-Ahli Saudi FC","Al-Ahli Saudi"],reg:"WW",land:"Saoedi-Arabië"},
+  {id:"l206", name:"Liverpool", alias:["Liverpool FC"], reg:"EU",land:"Engeland"},
+  {id:"l207", name:"Hoffenheim", alias:["TSG Hoffenheim", "TSG 1899 Hoffenheim"],reg:"EU",land:"Duitsland"},
+  {id:"l208", name:"Viking", alias:["Viking FK"], reg:"EU",land:"Noorwegen"},
+  {id:"l209", name:"Eintracht Braunschweig", alias:["Braunschweig"],reg:"EU",land:"Duitsland"},
+  {id:"l210", name:"APOEL", alias:["APOEL Nicosia"],reg:"EU",land:"Cyprus"},
+  {id:"l211", name:"San Lorenzo", alias:["San Lorenzo de Almagro"], reg:"WW",land:"Argentinië"},
+  {id:"l212", name:"Juventude", alias:["EC Juventude"], reg:"WW",land:"Brazilië"},
+  {id:"l213", name:"Udinese", alias:["Udinese Calcio"], reg:"EU",land:"Italië"},
+  {id:"l214", name:"FC Dallas", alias:["Dallas"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l215", name:"Maccabi Haifa", alias:["Maccabi Haifa"], reg:"EU",land:"Israël"},
+  {id:"l216", name:"New York Red Bulls", alias:["Red Bulls", "NY Red Bulls"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l217", name:"Kaiserslautern", alias:["1. FC Kaiserslautern"],reg:"EU",land:"Duitsland"},
+  {id:"l218", name:"Pumas UNAM", alias:["Pumas", "UNAM"], reg:"WW",land:"Mexico"},
+  {id:"l219", name:"Orlando City", alias:["Orlando"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l220", name:"AS Roma", alias:["Roma"], reg:"EU",land:"Italië"},
+  {id:"l221", name:"Montpellier", alias:["Montpellier HSC"],reg:"EU",land:"Frankrijk"},
+  {id:"l222", name:"Everton", alias:["Everton FC"], reg:"EU",land:"Engeland"},
+  {id:"l223", name:"Oxford United", alias:["Oxford"], reg:"EU",land:"Engeland"},
+  {id:"l224", name:"América de Cali", alias:["America de Cali"], reg:"WW",land:"Colombia"},
+  {id:"l225", name:"Club América", alias:["America", "Club America"], reg:"WW",land:"Mexico"},
+  {id:"l226", name:"Charleroi", alias:["Sporting Charleroi"],reg:"EU",land:"België"},
+  {id:"l227", name:"Hammarby", alias:["Hammarby IF"], reg:"EU",land:"Zweden"},
+  {id:"l228", name:"Leganés", alias:["Leganes", "CD Leganés"],reg:"EU",land:"Spanje"},
+  {id:"l229", name:"Nashville SC", alias:["Nashville"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l230", name:"Fulham", alias:["Fulham FC"],reg:"EU",land:"Engeland"},
+  {id:"l231", name:"Olympique Marseille", alias:["Olympique de Marseille", "Marseille", "OM"], reg:"EU",land:"Frankrijk"},
+  {id:"l232", name:"Rode Ster Belgrado", alias:["Crvena Zvezda", "Rode Ster", "Red Star Belgrade", "Roode Ster"],reg:"EU",land:"Servië"},
+  {id:"l233", name:"Sampdoria", alias:["UC Sampdoria"],reg:"EU",land:"Italië"},
+  {id:"l234", name:"Minnesota United", alias:["Minnesota"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l235", name:"Houston Dynamo", alias:["Houston"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l236", name:"Boca Juniors", alias:["Boca"], reg:"WW",land:"Argentinië"},
+  {id:"l237", name:"Dinamo Moskou", alias:["Dynamo Moscow", "Dinamo Moscow"],reg:"EU",land:"Rusland"},
+  {id:"l238", name:"NEC", alias:["NEC Nijmegen"], reg:"EU",land:"Nederland"},
+  {id:"l239", name:"Espanyol", alias:["RCD Espanyol"],reg:"EU",land:"Spanje"},
+  {id:"l240", name:"Mainz 05", alias:["Mainz", "1. FSV Mainz 05"], reg:"EU",land:"Duitsland"},
+  {id:"l241", name:"Lorient", alias:["FC Lorient"], reg:"EU",land:"Frankrijk"},
+  {id:"l242", name:"Silkeborg", alias:["Silkeborg IF"],reg:"EU",land:"Denemarken"},
+  {id:"l243", name:"Crystal Palace", alias:["Palace"], reg:"EU",land:"Engeland"},
+  {id:"l244", name:"Leicester City", alias:["Leicester"],reg:"EU",land:"Engeland"},
+  {id:"l245", name:"Legia Warschau", alias:["Legia Warsaw", "Legia"], reg:"EU",land:"Polen"},
+  {id:"l246", name:"Watford", alias:["Watford FC"],reg:"EU",land:"Engeland"},
+  {id:"l247", name:"Shanghai Port", alias:["Shanghai SIPG"], reg:"WW",land:"China"},
+  {id:"l248", name:"Dinamo Zagreb", alias:["Dynamo Zagreb", "GNK Dinamo Zagreb"],reg:"EU",land:"Kroatië"},
+  {id:"l249", name:"Sabah", alias:["Sabah FA"], reg:"EU",land:"Azerbeidzjan"},
+  {id:"l250", name:"Red Bull Salzburg", alias:["RB Salzburg", "Salzburg"],reg:"EU",land:"Oostenrijk"},
+  {id:"l251", name:"Santa Fe", alias:["Independiente Santa Fe"],reg:"WW",land:"Colombia"},
+  {id:"l252", name:"Sport Recife", alias:["Sport"], reg:"WW",land:"Brazilië"},
+  {id:"l253", name:"Preston North End", alias:["Preston"],reg:"EU",land:"Engeland"},
+  {id:"l254", name:"Lille", alias:["LOSC Lille", "LOSC"], reg:"EU",land:"Frankrijk"},
+  {id:"l255", name:"Nottingham Forest", alias:["Forest"],reg:"EU",land:"Engeland"},
+  {id:"l256", name:"Newcastle Jets", alias:["Newcastle Jets"], reg:"WW",land:"Australië"},
+  {id:"l257", name:"Hamburger SV", alias:["Hamburger", "Hamburg", "HSV"],reg:"EU",land:"Duitsland"},
+  {id:"l258", name:"Tijuana", alias:["Club Tijuana", "Xolos"],reg:"WW",land:"Mexico"},
+  {id:"l259", name:"Toronto FC", alias:["Toronto"], reg:"WW",land:"Canada"},
+  {id:"l260", name:"Vitória (Brazilië)", alias:["Vitória", "Vitoria", "EC Vitória"],reg:"WW",land:"Brazilië"},
+  {id:"l261", name:"Rijeka", alias:["HNK Rijeka"],reg:"EU",land:"Kroatië"},
+  {id:"l262", name:"Portsmouth", alias:["Pompey"],reg:"EU",land:"Engeland"},
+  {id:"l263", name:"Los Angeles FC", alias:["LAFC"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l264", name:"New England Revolution", alias:["New England", "Revolution"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l265", name:"Toulouse", alias:["Toulouse FC"], reg:"EU",land:"Frankrijk"},
+  {id:"l266", name:"Southampton", alias:["Southampton FC"],reg:"EU",land:"Engeland"},
+  {id:"l267", name:"Central Coast Mariners", alias:["Central Coast", "Mariners"], reg:"WW",land:"Australië"},
+  {id:"l268", name:"Molde", alias:["Molde FK"],reg:"EU",land:"Noorwegen"},
+  {id:"l269", name:"Getafe", alias:["Getafe CF"],reg:"EU",land:"Spanje"},
+  {id:"l270", name:"Junior", alias:["Junior Barranquilla", "Atlético Junior"],reg:"WW",land:"Colombia"},
+  {id:"l271", name:"Tottenham Hotspur", alias:["Tottenham", "Spurs"], reg:"EU",land:"Engeland"},
+  {id:"l272", name:"RB Bragantino", alias:["Bragantino", "Red Bull Bragantino"],reg:"WW",land:"Brazilië"},
+  {id:"l273", name:"Brighton & Hove Albion", alias:["Brighton", "Brighton and Hove Albion"], reg:"EU",land:"Engeland"},
+  {id:"l274", name:"LASK Linz", alias:["LASK"], reg:"EU",land:"Oostenrijk"},
+  {id:"l275", name:"Arsenal", alias:["Arsenal FC"], reg:"EU",land:"Engeland"},
+  {id:"l276", name:"Queen's Park Rangers", alias:["QPR"],reg:"EU",land:"Engeland"},
+  {id:"l277", name:"New York City", alias:["NYCFC", "New York City FC"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l278", name:"Hellas Verona", alias:["Verona"], reg:"EU",land:"Italië"},
+  {id:"l279", name:"Standard Luik", alias:["Standard Liège", "Standard Liege", "Standard"],reg:"EU",land:"België"},
+  {id:"l280", name:"Argentinos Juniors", alias:["Argentinos"], reg:"WW",land:"Argentinië"},
+  {id:"l281", name:"Bayern München", alias:["Bayern Munich", "Bayern", "Bayern Munchen"], reg:"EU",land:"Duitsland"},
+  {id:"l282", name:"Beşiktaş", alias:["Besiktas"], reg:"EU",land:"Turkije"},
+  {id:"l283", name:"Al-Hilal", alias:["Al Hilal"], reg:"WW",land:"Saoedi-Arabië"},
+  {id:"l284", name:"Athletic Bilbao", alias:["Athletic Club", "Athletic"], reg:"EU",land:"Spanje"},
+  {id:"l285", name:"Lech Poznań", alias:["Lech Poznan", "Lech"], reg:"EU",land:"Polen"},
+  {id:"l286", name:"Melbourne Victory", alias:["Victory"],reg:"WW",land:"Australië"},
+  {id:"l287", name:"Mirassol", alias:["Mirassol FC"],reg:"WW",land:"Brazilië"},
+  {id:"l288", name:"Independiente", alias:["CA Independiente"], reg:"WW",land:"Argentinië"},
+  {id:"l289", name:"Stade Rennais", alias:["Rennes", "Stade Rennes"],reg:"EU",land:"Frankrijk"},
+  {id:"l290", name:"Spezia", alias:["Spezia Calcio"],reg:"EU",land:"Italië"},
+  {id:"l291", name:"Mamelodi Sundowns", alias:["Sundowns"],reg:"WW",land:"Zuid-Afrika"},
+  {id:"l292", name:"Zrinjski Mostar", alias:["Zrinjski"],reg:"EU",land:"Bosnië en Herzegovina"},
+  {id:"l293", name:"Charlotte FC", alias:["Charlotte"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l294", name:"Burnley", alias:["Burnley FC"], reg:"EU",land:"Engeland"},
+  {id:"l295", name:"PSV", alias:["PSV Eindhoven"], reg:"EU",land:"Nederland"},
+  {id:"l296", name:"Shanghai Shenhua", alias:["Shenhua"], reg:"WW",land:"China"},
+  {id:"l297", name:"Atlas", alias:["Atlas FC"],reg:"WW",land:"Mexico"},
+  {id:"l298", name:"São Paulo", alias:["Sao Paulo", "São Paulo FC"],reg:"WW",land:"Brazilië"},
+  {id:"l299", name:"Qarabağ", alias:["Qarabag", "Karabach"], reg:"EU",land:"Azerbeidzjan"},
+  {id:"l300", name:"Pisa", alias:["Pisa SC"],reg:"EU",land:"Italië"},
+  {id:"l301", name:"Paris FC", alias:["Paris"],reg:"EU",land:"Frankrijk"},
+  {id:"l302", name:"Universitatea Craiova", alias:["Craiova", "Univ. Craiova"], reg:"EU",land:"Roemenië"},
+  {id:"l303", name:"Club Olimpia", alias:["Olimpia"],reg:"WW",land:"Paraguay"},
+  {id:"l304", name:"Norwich City", alias:["Norwich"],reg:"EU",land:"Engeland"},
+  {id:"l305", name:"Bristol City", alias:["Bristol"],reg:"EU",land:"Engeland"},
+  {id:"l306", name:"Auckland FC", alias:["Auckland"],reg:"WW",land:"Nieuw-Zeeland"},
+  {id:"l307", name:"Atlético Mineiro", alias:["Atletico Mineiro"], reg:"WW",land:"Brazilië"},
+  {id:"l308", name:"San Diego FC", alias:["San Diego"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l309", name:"Hertha BSC", alias:["Hertha Berlijn", "Hertha Berlin", "Hertha"],reg:"EU",land:"Duitsland"},
+  {id:"l310", name:"Olympiakos", alias:["Olympiacos", "Olympiakos Piraeus"],reg:"EU",land:"Griekenland"},
+  {id:"l311", name:"Nice", alias:["OGC Nice"], reg:"EU",land:"Frankrijk"},
+  {id:"l312", name:"Deportivo Alavés", alias:["Alavés", "Alaves"], reg:"EU",land:"Spanje"},
+  {id:"l313", name:"Cardiff City", alias:["Cardiff"],reg:"EU",land:"Wales"},
+  {id:"l314", name:"Elfsborg", alias:["IF Elfsborg"],reg:"EU",land:"Zweden"},
+  {id:"l315", name:"Shamrock Rovers", alias:["Shamrock"], reg:"EU",land:"Ierland"},
+  {id:"l316", name:"Auxerre", alias:["AJ Auxerre"], reg:"EU",land:"Frankrijk"},
+  {id:"l317", name:"San Jose Earthquakes", alias:["San Jose", "Earthquakes"], reg:"WW",land:"Verenigde Staten"},
+  {id:"l318", name:"Sydney FC", alias:["Sydney"], reg:"WW",land:"Australië"},
+  {id:"l319", name:"Gent", alias:["KAA Gent"],reg:"EU",land:"België"},
+  {id:"l320", name:"Club Bolívar", alias:["Bolívar", "Bolivar"],reg:"WW",land:"Bolivia"},
+  {id:"l321", name:"Moreirense", alias:["Moreirense FC"],reg:"EU",land:"Portugal"},
+  {id:"l322", name:"Palermo", alias:["Palermo FC"], reg:"EU",land:"Italië"},
+  {id:"l323", name:"Union Saint-Gilloise", alias:["Union SG", "Union Saint Gilloise", "Union"], reg:"EU",land:"België"},
+  {id:"l324", name:"Troyes", alias:["ESTAC Troyes"],reg:"EU",land:"Frankrijk"},
+  {id:"l325", name:"Trabzonspor", alias:["Trabzon"], reg:"EU",land:"Turkije"},
+  {id:"l326", name:"Borussia Mönchengladbach", alias:["Borussia M'gladbach", "Mönchengladbach", "Gladbach", "Monchengladbach"],reg:"EU",land:"Duitsland"},
+  {id:"l327", name:"Grêmio", alias:["Gremio"], reg:"WW",land:"Brazilië"},
+  {id:"l328", name:"PAOK", alias:["PAOK Saloniki", "PAOK Thessaloniki"],reg:"EU",land:"Griekenland"},
+  {id:"l329", name:"Grasshopper Club Zürich", alias:["Grasshopper", "Grasshoppers", "Grasshopper Zürich"],reg:"EU",land:"Zwitserland"},
+  {id:"l330", name:"Ludogorets", alias:["Ludogorets Razgrad", "PFC Ludogorets"], reg:"EU",land:"Bulgarije"},
+  {id:"l331", name:"Neurenberg", alias:["1. FC Nürnberg", "Nürnberg", "Nurnberg", "1. FC Neurenberg"],reg:"EU",land:"Duitsland"},
+  {id:"l332", name:"Real Valladolid", alias:["Valladolid"],reg:"EU",land:"Spanje"},
+  {id:"l333", name:"FC Utrecht", alias:["Utrecht"], reg:"EU",land:"Nederland"},
+  {id:"l334", name:"Club Nacional (Paraguay)", alias:["Nacional", "Club Nacional", "Nacional Asunción"],reg:"WW",land:"Paraguay"},
+  {id:"l335", name:"Rangers", alias:["Glasgow Rangers", "Rangers FC"], reg:"EU",land:"Schotland"},
+  {id:"l336", name:"Fluminense", alias:["Fluminense FC"], reg:"WW",land:"Brazilië"},
+  {id:"l337", name:"IFK Göteborg", alias:["Göteborg", "Goteborg", "IFK Goteborg"],reg:"EU",land:"Zweden"},
+  {id:"l338", name:"Sevilla", alias:["Sevilla FC"], reg:"EU",land:"Spanje"},
+  {id:"l339", name:"Ajax", alias:["AFC Ajax"], reg:"EU",land:"Nederland"},
+  {id:"l340", name:"Krasnodar", alias:["FC Krasnodar"], reg:"EU",land:"Rusland"},
+  {id:"l341", name:"Olimpija Ljubljana", alias:["Olimpija"],reg:"EU",land:"Slovenië"},
+  {id:"l342", name:"Al-Nassr", alias:["Al Nassr", "Al-Nasr", "Al Nasr"],reg:"WW",land:"Saoedi-Arabië"},
+  {id:"l343", name:"Charlton Athletic", alias:["Charlton"],reg:"EU",land:"Engeland"},
+  {id:"l344", name:"DC United", alias:["D.C. United"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l345", name:"Maccabi Tel Aviv", alias:["Maccabi Tel-Aviv"], reg:"EU",land:"Israël"},
+  {id:"l346", name:"FC Twente", alias:["Twente"], reg:"EU",land:"Nederland"},
+  {id:"l347", name:"Lecce", alias:["US Lecce"], reg:"EU",land:"Italië"},
+  {id:"l348", name:"Nancy", alias:["AS Nancy", "AS Nancy-Lorraine"],reg:"EU",land:"Frankrijk"},
+  {id:"l349", name:"AEK Athene", alias:["AEK Athens", "AEK"], reg:"EU",land:"Griekenland"},
+  {id:"l350", name:"Birmingham City", alias:["Birmingham"],reg:"EU",land:"Engeland"},
+  {id:"l351", name:"Estudiantes", alias:["Estudiantes de La Plata", "Estudiantes LP"],reg:"WW",land:"Argentinië"},
+  {id:"l352", name:"Cruz Azul", alias:["Cruz Azul"],reg:"WW",land:"Mexico"},
+  {id:"l353", name:"Al-Ain", alias:["Al Ain"],reg:"WW",land:"Verenigde Arabische Emiraten"},
+  {id:"l354", name:"Juventus", alias:["Juve"], reg:"EU",land:"Italië"},
+  {id:"l355", name:"Aston Villa", alias:["Villa"], reg:"EU",land:"Engeland"},
+  {id:"l356", name:"Leeds United", alias:["Leeds"], reg:"EU",land:"Engeland"},
+  {id:"l357", name:"Venezia", alias:["Venezia FC", "Venetië"], reg:"EU",land:"Italië"},
+  {id:"l358", name:"Panathinaikos", alias:["Panathinaikos"],reg:"EU",land:"Griekenland"},
+  {id:"l359", name:"Villarreal", alias:["Villarreal CF"], reg:"EU",land:"Spanje"},
+  {id:"l360", name:"Real Madrid", alias:["Real"], reg:"EU",land:"Spanje"},
+  {id:"l361", name:"Sheriff Tiraspol", alias:["Sheriff"],reg:"EU",land:"Moldavië"},
+  {id:"l362", name:"FCSB", alias:["Steaua Boekarest", "Steaua Bucuresti", "Steaua"],reg:"EU",land:"Roemenië"},
+  {id:"l363", name:"Barracas Central", alias:["Barracas"],reg:"WW",land:"Argentinië"},
+  {id:"l364", name:"Rapid Wenen", alias:["Rapid Wien", "Rapid Vienna", "Rapid"],reg:"EU",land:"Oostenrijk"},
+  {id:"l365", name:"Bayer Leverkusen", alias:["Leverkusen", "Bayer 04 Leverkusen"], reg:"EU",land:"Duitsland"},
+  {id:"l366", name:"Sparta Praag", alias:["Sparta Prague"],reg:"EU",land:"Tsjechië"},
+  {id:"l367", name:"LA Galaxy", alias:["Galaxy", "Los Angeles Galaxy"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l368", name:"Antwerp", alias:["Royal Antwerp", "Antwerpen", "Royal Antwerp FC"], reg:"EU",land:"België"},
+  {id:"l369", name:"Urawa Red Diamonds", alias:["Urawa", "Urawa Reds"],reg:"WW",land:"Japan"},
+  {id:"l370", name:"Deportivo de La Coruña", alias:["Deportivo La Coruña", "Deportivo La Coruna", "Deportivo", "Depor"], reg:"EU",land:"Spanje"},
+  {id:"l371", name:"Sparta Rotterdam", alias:["Sparta"],reg:"EU",land:"Nederland"},
+  {id:"l372", name:"Adelaide United", alias:["Adelaide"],reg:"WW",land:"Australië"},
+  {id:"l373", name:"Astana", alias:["FC Astana"],reg:"EU",land:"Kazachstan"},
+  {id:"l374", name:"BATE Borisov", alias:["BATE"], reg:"EU",land:"Wit-Rusland"},
+  {id:"l375", name:"Hibernian", alias:["Hibs"],reg:"EU",land:"Schotland"},
+  {id:"l376", name:"STVV", alias:["Sint-Truiden", "Sint Truiden", "Sint-Truidense"], reg:"EU",land:"België"},
+  {id:"l377", name:"CF Montréal", alias:["Montréal", "Montreal", "CF Montreal", "Montréal Impact"],reg:"WW",land:"Canada"},
+  {id:"l378", name:"FC Köln", alias:["1. FC Köln", "Köln", "Koln", "Keulen", "1. FC Keulen"], reg:"EU",land:"Duitsland"},
+  {id:"l379", name:"Raków Częstochowa", alias:["Rakow Czestochowa", "Raków", "Rakow"],reg:"EU",land:"Polen"},
+  {id:"l380", name:"Real Zaragoza", alias:["Zaragoza"],reg:"EU",land:"Spanje"},
+  {id:"l381", name:"FC St. Pauli", alias:["St. Pauli", "St Pauli", "Sankt Pauli"],reg:"EU",land:"Duitsland"},
+  {id:"l382", name:"Wydad Casablanca", alias:["Wydad AC", "Wydad", "Wydad Athletic Club"],reg:"WW",land:"Marokko"},
+  {id:"l383", name:"Real Sociedad", alias:["La Real", "Sociedad"], reg:"EU",land:"Spanje"},
+  {id:"l384", name:"Racing Club", alias:["Racing", "Racing Club Avellaneda"],reg:"WW",land:"Argentinië"},
+  {id:"l385", name:"Atalanta", alias:["Atalanta BC"], reg:"EU",land:"Italië"},
+  {id:"l386", name:"FC Nordsjælland", alias:["Nordsjælland", "Nordsjaelland"], reg:"EU",land:"Denemarken"},
+  {id:"l387", name:"Metz", alias:["FC Metz"],reg:"EU",land:"Frankrijk"},
+  {id:"l388", name:"FC Sankt Gallen", alias:["Sankt-Gallen", "St. Gallen", "St Gallen", "Sankt Gallen"],reg:"EU",land:"Zwitserland"},
+  {id:"l389", name:"Almería", alias:["Almeria", "UD Almería"],reg:"EU",land:"Spanje"},
+  {id:"l390", name:"Santos Laguna", alias:["Santos"],reg:"WW",land:"Mexico"},
+  {id:"l391", name:"AGF", alias:["Aarhus", "Aarhus GF", "AGF Aarhus"],reg:"EU",land:"Denemarken"},
+  {id:"l392", name:"Austin FC", alias:["Austin"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l393", name:"Botafogo", alias:["Botafogo FR"],reg:"WW",land:"Brazilië"},
+  {id:"l394", name:"Portland Timbers", alias:["Portland"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l395", name:"Ceará", alias:["Ceara", "Ceará SC"],reg:"WW",land:"Brazilië"},
+  {id:"l396", name:"Independiente del Valle", alias:["IDV"],reg:"WW",land:"Ecuador"},
+  {id:"l397", name:"Philadelphia Union", alias:["Philadelphia"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l398", name:"Dinamo Kiev", alias:["Dynamo Kyiv", "Dynamo Kiev", "Dinamo Kyiv"],reg:"EU",land:"Oekraïne"},
+  {id:"l399", name:"Seattle Sounders", alias:["Seattle", "Sounders"],reg:"WW",land:"Verenigde Staten"},
+  {id:"l400", name:"Newcastle United", alias:["Newcastle", "Newcastle Utd"], reg:"EU",land:"Engeland"},
+  {id:"l401", name:"CFR Cluj", alias:["Cluj", "CFR"], reg:"EU",land:"Roemenië"},
+  {id:"l402", name:"FC Thun", alias:["Thun"], reg:"EU",land:"Zwitserland"},
+  {id:"l403", name:"Austria Wenen", alias:["Austria Wien", "Austria Vienna", "FK Austria Wien"],reg:"EU",land:"Oostenrijk"},
+  {id:"l404", name:"Santos", alias:["Santos FC"],reg:"WW",land:"Brazilië"},
+  {id:"l405", name:"Arminia Bielefeld", alias:["Bielefeld", "Arminia"],reg:"EU",land:"Duitsland"},
+  {id:"l406", name:"Deportivo Pereira", alias:["Pereira"],reg:"WW",land:"Colombia"},
+  {id:"l407", name:"Universidad de Chile", alias:["U de Chile", "La U"],reg:"WW",land:"Chili"},
+  {id:"l408", name:"TSC", alias:["TSC Bačka Topola", "TSC Backa Topola"],reg:"EU",land:"Servië"},
+  {id:"l409", name:"Strasbourg", alias:["RC Strasbourg", "Straatsburg", "Racing Strasbourg"], reg:"EU",land:"Frankrijk"},
+  {id:"l410", name:"Celta Vigo", alias:["Celta", "RC Celta"], reg:"EU",land:"Spanje"},
+  {id:"l411", name:"Corinthians", alias:["SC Corinthians"],reg:"WW",land:"Brazilië"},
+  {id:"l412", name:"Sunderland", alias:["Sunderland AFC"], reg:"EU",land:"Engeland"},
+  {id:"l413", name:"En Avant Guingamp", alias:["Guingamp", "EA Guingamp"],reg:"EU",land:"Frankrijk"},
+  {id:"l414", name:"Sheffield Wednesday", alias:["Wednesday", "Sheffield Wed"],reg:"EU",land:"Engeland"},
+  {id:"l415", name:"Aberdeen", alias:["Aberdeen FC"],reg:"EU",land:"Schotland"},
+  {id:"l416", name:"CSKA Moskou", alias:["CSKA Moscow", "CSKA"],reg:"EU",land:"Rusland"},
+  {id:"l417", name:"Noah", alias:["FC Noah"],reg:"EU",land:"Armenië"},
+  {id:"l418", name:"VfL Bochum", alias:["Bochum"],reg:"EU",land:"Duitsland"},
+  {id:"l419", name:"Le Mans", alias:["Le Mans FC"], reg:"EU",land:"Frankrijk"},
+  {id:"l420", name:"Ararat-Armenia", alias:["Ararat Armenia", "FC Ararat-Armenia", "Ararat"], reg:"EU",land:"Armenië"},
+  {id:"l421", name:"Arouca", alias:["FC Arouca"], reg:"EU",land:"Portugal"},
+  {id:"l422", name:"The New Saints", alias:["TNS", "New Saints", "The New Saints FC"], reg:"EU",land:"Wales"},
+  {id:"l423", name:"Lillestrøm", alias:["Lillestrom", "LSK", "Lillestrøm SK"], reg:"EU",land:"Noorwegen"},
+  {id:"l424", name:"Antalyaspor", alias:["Antalya"],reg:"EU",land:"Turkije"},
+  {id:"l425", name:"BK Häcken", alias:["Hacken", "Häcken", "BK Hacken", "Hacken Gothenburg"],reg:"EU",land:"Zweden"},
+  {id:"l426", name:"Boavista", alias:["Boavista FC"],reg:"EU",land:"Portugal"},
+  {id:"l427", name:"Bohemian FC", alias:["Bohemians", "Bohemian", "Bohs", "Bohemian Football Club"],reg:"EU",land:"Ierland"},
+  {id:"l428", name:"CD Tenerife", alias:["Tenerife"],reg:"EU",land:"Spanje"},
+  {id:"l429", name:"Cork City", alias:["Cork City FC", "Cork"],reg:"EU",land:"Ierland"},
+  {id:"l430", name:"Derry City", alias:["Derry City FC", "Derry"],reg:"EU",land:"Noord-Ierland"},
+  {id:"l431", name:"Kilmarnock", alias:["Kilmarnock FC", "Killie"],reg:"EU",land:"Schotland"},
+  {id:"l432", name:"Lincoln City", alias:["Lincoln City FC", "Lincoln", "Imps"],reg:"EU",land:"Engeland"},
+  {id:"l433", name:"Shrewsbury Town", alias:["Shrewsbury", "Shrewsbury Town FC", "Shrews"],reg:"EU",land:"Engeland"},
+  {id:"l434", name:"UD Ibiza", alias:["Ibiza", "Unión Deportiva Ibiza", "Union Deportiva Ibiza"],reg:"EU",land:"Spanje"},
+  {id:"l435", name:"Alanyaspor", alias:["Alanya"],reg:"EU",land:"Turkije"},
+  {id:"l436", name:"Hansa Rostock", alias:["FC Hansa Rostock","Rostock","Hansa"],reg:"EU",land:"Duitsland"},
+  {id:"l437", name:"MSV Duisburg", alias:["Duisburg","MSV","Meidericher SV"],reg:"EU",land:"Duitsland"},
+  {id:"l438", name:"Alemannia Aachen", alias:["Aachen","Alemannia"],reg:"EU",land:"Duitsland"},
+];
+
+/* ---------- opslag ---------- */
+const KEY = 'logoquiz.v1';
+let store = {edits:{}, custom:[], stats:{best:null, played:0}, board:[], lastName:''};
+let storageOk = true;
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) { const p = JSON.parse(raw); store = {...store, ...p, stats:{...store.stats, ...(p.stats||{})}}; }
+} catch (e) { storageOk = false; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { storageOk = false; } }
+
+function items() {
+  const base = BASE.map(b => {
+    const e = store.edits[b.id] || {};
+    return {id:b.id, src:'img/' + b.id + '.png', name:(e.name !== undefined ? e.name : b.name).trim(),
+            alias:e.alias !== undefined ? e.alias : b.alias,
+            reg:e.reg !== undefined ? e.reg : (b.reg || ''), land:e.land !== undefined ? e.land : (b.land || ''),
+            guess:!!b.check && !e.confirmed && e.name === undefined, custom:false};
+  });
+  const cus = store.custom.map(c => ({id:c.id, src:c.src, name:(c.name || '').trim(), alias:c.alias || [], reg:c.reg || '', land:c.land || '', guess:false, custom:true}));
+  return base.concat(cus);
+}
+
+/* ---------- spelling soepel nakijken ---------- */
+const STOP = new Set(['fc','afc','sk','sc','cd','cf','fk','sv','vfb','spvgg','pfc','nk','ac','as','ssc','club','de','the','1','ec','ud','sd','rc','rcd','ca']);
+function norm(s) {
+  // accenten (é, ú, ç, ñ, ü ...) tellen niet mee: "Católica" en "Catolica" zijn gelijk
+  s = String(s).toLowerCase().replace(/ß/g,'ss').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/ø/g,'o').replace(/ł/g,'l').replace(/đ/g,'d').replace(/ı/g,'i');
+  s = s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const all = s.split(' ').filter(Boolean);
+  const kept = all.filter(w => !STOP.has(w));
+  return (kept.length ? kept : all).join('');
+}
+function osa(a, b) {            // Levenshtein, omwisselen van twee letters telt als één fout
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  const d = Array.from({length:m + 1}, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) d[i][0] = i;
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const c = a[i-1] === b[j-1] ? 0 : 1;
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + c);
+    if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+  }
+  return d[m][n];
+}
+function tolerance(len) { return len <= 3 ? 0 : len <= 8 ? 1 : len <= 13 ? 2 : 3; }
+function judgeAnswer(input, it) {
+  const typed = norm(input);
+  if (!typed) return {ok:false};
+  let best = null;
+  [it.name].concat(it.alias).filter(Boolean).forEach(c => {
+    const target = norm(c);
+    if (!target) return;
+    const dist = osa(typed, target);
+    if (dist <= tolerance(target.length) && (!best || dist < best.dist)) best = {dist, cand:c};
+  });
+  return best ? {ok:true, dist:best.dist, cand:best.cand} : {ok:false};
+}
+
+/* ---------- hulpjes ---------- */
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function hintText(name) {
+  const letters = name.replace(/[^\p{L}\p{N}]/gu, '').length;
+  const words = name.split(/\s+/).filter(Boolean).map(w => w[0] + (w.length > 1 ? ' ' + Array(w.length - 1).fill('_').join(' ') : ''));
+  return words.join('   ') + '\n' + letters + ' letters';
+}
+
+/* ---------- trofeeen en iconen ---------- */
+const LEAGUES = [
+  {key:'rookie', n:25, name:'Rookie League', h:40},
+  {key:'conference', n:50, name:'Conference League', h:48},
+  {key:'europa', n:100, name:'Europa League', h:58},
+  {key:'champions', n:250, name:'Champions League', h:92},
+  {key:'alles', n:0, name:'Gouden Bal', h:56}
+];
+const lgByKey = k => LEAGUES.find(l => l.key === k) || LEAGUES[0];
+const lgOf = e => e.lg || ({25:'rookie', 50:'conference', 100:'europa', 250:'champions'}[e.n] || 'alles');
+const rgOf = e => e.rg || 'ALL';
+let svgUid = 0;
+function star(cx, cy, r, fill) {
+  const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; p.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); }
+  return `<polygon points="${p.join(' ')}" fill="${fill}"/>`;
+}
+function trophy(key, h) {
+  const L = lgByKey(key), id = 'tg' + (svgUid++), H = h || L.h;
+  const grad = stops => `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${stops.map((c, i) => `<stop offset="${(i / (stops.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  let vb = '0 0 100 120', body = '';
+  if (key === 'alles') {
+    body = `<defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#e0a912"/><stop offset="1" stop-color="#7a5200"/></radialGradient></defs>
+      <circle cx="50" cy="48" r="36" fill="url(#${id})" stroke="#6b4700" stroke-width="2"/>
+      <polygon points="50,34 62,43 57,57 43,57 38,43" fill="#6b4700" opacity=".85"/>
+      <path d="M50 34V22M62 43L74 38M57 57L66 68M43 57L34 68M38 43L26 38" stroke="#6b4700" stroke-width="2" opacity=".7" fill="none"/>
+      <path d="M30 96 H70 L76 108 H24 Z" fill="#8a6a2a"/><rect x="20" y="108" width="60" height="9" rx="2" fill="#5b4318"/>`;
+  } else {
+    const C = {
+      rookie:{g:['#f6c18f','#c07b3c','#7d4a1f'], band:'#7d4a1f', base:'#5b3a1f'},
+      conference:{g:['#ffffff','#c9d6d8','#7f9296'], band:'#2e9e5f', base:'#3c4a4d'},
+      europa:{g:['#fff4dc','#d7c9a8','#8f8168'], band:'#f08a1c', base:'#4a4033'},
+      champions:{g:['#fff6b8','#f0c52a','#c58e00','#7a5200'], band:'#b9810a', base:'#4b3a12'}
+    }[key];
+    const big = key === 'champions';
+    if (big) vb = '-14 0 128 124';
+    const hw = big ? 'M23 20 C-16 10 -12 66 33 62' : 'M22 22 C4 22 4 54 28 56';
+    const hw2 = big ? 'M77 20 C116 10 112 66 67 62' : 'M78 22 C96 22 96 54 72 56';
+    const sw = big ? 7 : 5;
+    body = `<defs>${grad(C.g)}</defs>
+      <path d="${hw}" fill="none" stroke="url(#${id})" stroke-width="${sw}" stroke-linecap="round"/>
+      <path d="${hw2}" fill="none" stroke="url(#${id})" stroke-width="${sw}" stroke-linecap="round"/>
+      <path d="M22 18 H78 C78 52 68 68 50 72 C32 68 22 52 22 18 Z" fill="url(#${id})" stroke="${C.band}" stroke-width="1.5"/>
+      <ellipse cx="50" cy="18" rx="28" ry="5" fill="url(#${id})" stroke="${C.band}" stroke-width="1.5"/>
+      <path d="M25 34 H75" stroke="${C.band}" stroke-width="${big ? 3 : 4}" opacity=".9"/>
+      <rect x="44" y="72" width="12" height="20" fill="url(#${id})"/>
+      <ellipse cx="50" cy="83" rx="9" ry="3.5" fill="${C.band}"/>
+      <path d="M32 98 H68 L73 108 H27 Z" fill="url(#${id})" stroke="${C.band}" stroke-width="1.2"/>
+      <rect x="22" y="108" width="56" height="9" rx="2" fill="${C.base}"/>`;
+    if (big) body += star(50, 49, 7, '#8a5f00') + star(37, 45, 5, '#8a5f00') + star(63, 45, 5, '#8a5f00') + star(43, 58, 4, '#8a5f00') + star(57, 58, 4, '#8a5f00') + star(50, 8, 5, '#f0c52a');
+  }
+  return `<svg viewBox="${vb}" height="${H}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+function regIcon(rg, size) {
+  const z = size || 34;
+  if (rg === 'EU') {
+    let st = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; st += star(24 + 12 * Math.sin(a), 16 - 12 * Math.cos(a), 2.7, '#fc0'); }
+    return `<svg viewBox="0 0 48 32" width="${z * 1.4}" height="${z * 0.93}" aria-hidden="true"><rect width="48" height="32" rx="3" fill="#039"/>${st}</svg>`;
+  }
+  if (rg === 'WW') { const id = 'gl' + (svgUid++); return `<svg viewBox="0 0 32 32" width="${z}" height="${z}" aria-hidden="true"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#7cc8ff"/><stop offset=".6" stop-color="#2a7de1"/><stop offset="1" stop-color="#0f4aa3"/></radialGradient><clipPath id="${id}c"><circle cx="16" cy="16" r="14"/></clipPath></defs><circle cx="16" cy="16" r="14" fill="url(#${id})"/><g clip-path="url(#${id}c)" fill="#3fbf5a" stroke="#1f8a3a" stroke-width=".6"><path d="M7 6c3-2 7 0 6 3-1 2-3 2-3 4 0 3 3 4 2 7-1 3-4 3-5 0-1-3 0-5-2-8-1-3 0-5 2-6z"/><path d="M18 7c3-2 8 0 9 4 1 3-2 3-3 5-1 3 0 6-3 8-2 1-3-2-2-5 0-3-2-4-2-7 0-2 0-4 1-5z"/></g><ellipse cx="11" cy="9" rx="4" ry="2.2" fill="#fff" opacity=".25" transform="rotate(-30 11 9)"/><circle cx="16" cy="16" r="14" fill="none" stroke="#0b3a82" stroke-width="1.2"/></svg>`; }
+  return `<svg viewBox="0 0 32 32" width="${z}" height="${z}" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h5c9 0 8 14 17 14h4M25 19l4 4-4 4" stroke="#ff8a1f"/><path d="M3 23h5c3 0 5-2 6.5-4M17.5 13c1.6-2.4 3.7-4 7.5-4h4M25 5l4 4-4 4" stroke="#ec3b83"/></svg>`;
+}
+const REGIONS = [{k:'EU', name:'Europees'}, {k:'WW', name:'Wereld'}, {k:'ALL', name:'Door elkaar'}];
+function poolFor(rg) { const ready = items().filter(x => x.name); return rg === 'ALL' ? ready : ready.filter(x => x.reg === rg); }
+
+/* ---------- start ---------- */
+let chosenCount = 25, chosenRegion = 'ALL';
+function startRound() {
+  const L = LEAGUES.find(l => l.n === chosenCount) || LEAGUES[0];
+  const p = shuffle(poolFor(chosenRegion));
+  startQuiz(L.n ? p.slice(0, L.n) : p, false, {lg:L.key, rg:chosenRegion});
+}
+function home() {
+  stopTimers();
+  app.className = '';
+  const all = items(), ready = all.filter(x => x.name), missing = all.length - ready.length;
+  const pl = poolFor(chosenRegion);
+  if (chosenCount > pl.length) chosenCount = LEAGUES.filter(l => l.n && l.n <= pl.length).pop().n;
+  const best = store.stats.best;
+  app.innerHTML = `
+  <div class="home">
+    <h1 class="title">Logo<span>quiz</span></h1>
+    <p class="lede">Typ de naam van de club bij het logo. Een typfoutje is geen rode kaart.</p>
+    <div class="panel">
+      <h2>Aantal logo's</h2>
+      <div class="lgs" role="group" aria-label="Aantal logo's">
+        ${LEAGUES.map(L => `<button type="button" class="lg${L.key === 'champions' ? ' champ' : ''}" data-n="${L.n}" aria-pressed="${chosenCount === L.n}" ${L.n > pl.length ? 'disabled' : ''}>${trophy(L.key)}<b>${L.n ? L.n : 'Alles'}</b><small>${L.name}</small></button>`).join('')}
+      </div>
+      <h2 style="margin-top:18px">Welke clubs?</h2>
+      <div class="rgs" role="group" aria-label="Welke clubs">
+        ${REGIONS.map(r => `<button type="button" class="rgb" data-r="${r.k}" aria-pressed="${chosenRegion === r.k}">${regIcon(r.k, 34)}<b>${r.name}</b><small>${poolFor(r.k).length} clubs</small></button>`).join('')}
+      </div>
+    </div>
+    <button class="btn primary block" id="start" ${ready.length ? '' : 'disabled'}>Aftrap</button>
+    <div class="facts"><span>${ready.length} logo's in de quiz</span>${best !== null ? `<span>Beste score: ${best}%</span>` : ''}<span>${store.stats.played} potjes gespeeld</span></div>
+    ${missing ? `<div class="note">${missing} ${missing === 1 ? 'logo wacht' : "logo's wachten"} nog op een naam en ${missing === 1 ? 'doet' : 'doen'} daarom niet mee.</div>` : ''}
+    <div><button class="link" id="toboard">Klassement</button> &nbsp; <button class="link" id="toadmin">Namen en logo's beheren</button></div>
+  </div>`;
+  app.querySelectorAll('.lg').forEach(b => b.addEventListener('click', () => { chosenCount = +b.dataset.n; home(); }));
+  app.querySelectorAll('.rgb').forEach(b => b.addEventListener('click', () => { chosenRegion = b.dataset.r; home(); }));
+  document.getElementById('start').addEventListener('click', startRound);
+  document.getElementById('toadmin').addEventListener('click', admin);
+  document.getElementById('toboard').addEventListener('click', () => board());
+}
+
+/* ---------- vraag ---------- */
+let Q = null, tick = null, advance = null;
+const fmtTime = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtSec = ms => (Math.round(ms / 100) / 10).toFixed(1).replace('.', ',') + ' s';
+function stopTimers() { clearInterval(tick); clearTimeout(advance); tick = null; advance = null; }
+function elapsed() { return Q.spent + (Q.phase === 'ask' ? performance.now() - Q.qStart : 0); }
+
+function startQuiz(list, redo, meta) {
+  stopTimers();
+  Q = {redo:!!redo, lg:(meta && meta.lg) || 'alles', rg:(meta && meta.rg) || 'ALL', list, i:0, score:0, streak:0, best:0, log:[], phase:'ask', hinted:false, spent:0, qStart:0, frozen:''};
+  buildQuiz();
+  showQuestion();
+}
+function hudHtml() {
+  const pct = Math.round((Q.i + (Q.phase === 'fb' ? 1 : 0)) / Q.list.length * 100);
+  return `<div class="hud"><div class="n">${Q.i + 1}/${Q.list.length}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="sc">${fmt(Q.score)}</div></div>
+  <div class="sub"><span class="clock" id="clock">${fmtTime(elapsed())}</span><span class="streak">${Q.streak >= 3 ? Q.streak + ' op rij' : ''}</span></div>`;
+}
+function buildQuiz() {
+  app.className = '';
+  app.innerHTML = `
+  <div id="hud"></div>
+  <div class="stage"><div class="logo"><img id="logo" src="" alt="Clublogo, naam weggehaald"></div></div>
+  <form class="ans" id="f" autocomplete="off" novalidate>
+    <label class="sr" for="ans">Naam van de club</label>
+    <input type="text" id="ans" name="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Welke club is dit?">
+    <button class="btn primary block" id="go" type="submit">Controleer</button>
+  </form>
+  <div class="tools"><button class="btn ghost" id="hint" type="button">Hint (halve punt)</button><button class="btn ghost" id="skip" type="button">Pas</button></div>
+  <div class="hintbox" id="hintbox" aria-live="polite"></div>
+  <div id="fb" aria-live="polite"></div>
+  <div><button class="link" id="stop" type="button">Stoppen</button></div>`;
+  const ans = document.getElementById('ans');
+  document.getElementById('f').addEventListener('submit', e => {
+    e.preventDefault();
+    if (Q.phase === 'fb') { next(); return; }
+    const v = ans.value.trim();
+    if (!v) { ans.focus(); return; }
+    judge(v, false);
+  });
+  ans.addEventListener('input', () => {
+    if (Q.phase === 'fb') { ans.value = Q.frozen; return; }   // tijdens de uitslag van deze vraag telt typen niet mee
+    const v = ans.value.trim();
+    if (!v) return;
+    const r = judgeAnswer(v, Q.list[Q.i]);
+    if (r.ok && r.dist === 0) judge(v, false);              // volledig antwoord getypt: meteen door
+  });
+  document.getElementById('hint').addEventListener('click', () => {
+    if (Q.phase !== 'ask') return;
+    Q.hinted = true;
+    document.getElementById('hintbox').textContent = hintText(Q.list[Q.i].name);
+    ans.focus();
+  });
+  document.getElementById('skip').addEventListener('click', () => { if (Q.phase === 'ask') judge(ans.value.trim(), true); });
+  document.getElementById('stop').addEventListener('click', home);
+  tick = setInterval(() => {
+    const c = document.getElementById('clock');
+    if (c && Q && Q.phase === 'ask') c.textContent = fmtTime(elapsed());
+  }, 250);
+}
+function showQuestion() {
+  const it = Q.list[Q.i];
+  Q.phase = 'ask'; Q.hinted = false; Q.frozen = ''; Q.qStart = performance.now();
+  document.getElementById('logo').src = it.src;
+  document.getElementById('hud').innerHTML = hudHtml();
+  const ans = document.getElementById('ans');
+  ans.value = '';
+  document.getElementById('fb').innerHTML = '';
+  document.getElementById('hintbox').textContent = '';
+  document.getElementById('go').textContent = 'Controleer';
+  document.getElementById('hint').disabled = false;
+  document.getElementById('skip').disabled = false;
+  if (Q.list[Q.i + 1]) new Image().src = Q.list[Q.i + 1].src;   // volgende logo alvast laden
+  ans.focus({preventScroll:true});
+}
+function judge(typed, skipped) {
+  if (Q.phase !== 'ask') return;
+  const it = Q.list[Q.i];
+  const ms = performance.now() - Q.qStart;
+  const r = skipped ? {ok:false} : judgeAnswer(typed, it);
+  Q.phase = 'fb'; Q.frozen = document.getElementById('ans').value; Q.spent += ms;
+  if (r.ok) { Q.score += Q.hinted ? 0.5 : 1; Q.streak++; Q.best = Math.max(Q.best, Q.streak); } else { Q.streak = 0; }
+  Q.log.push({it, typed, ok:r.ok, skipped, hinted:Q.hinted, ms});
+  let html;
+  if (r.ok) {
+    html = `<div class="fb"><div class="big good">${pick(['Goed!','Raak.','Scherp.','Daar is-ie.','Netjes.'])}</div>
+      <p class="ans-name">${esc(it.name)}</p>
+      ${r.dist > 0 ? `<p>Jij typte "${esc(typed)}", dat rekenen we gewoon goed.</p>` : ''}
+      ${Q.hinted ? '<p>Met hint, dus een halve punt.</p>' : ''}</div>`;
+  } else {
+    html = `<div class="fb bad"><div class="big bad">${skipped ? 'Gepast.' : pick(['Helaas.','Mis.','Net niet.','Auw.'])}</div>
+      <p>Dit was <span class="ans-name">${esc(it.name)}</span></p>
+      ${!skipped && typed ? `<p>Jij typte: ${esc(typed)}</p>` : ''}
+      <p class="skiphint">Enter gaat meteen door.</p></div>`;
+  }
+  document.getElementById('fb').innerHTML = html;
+  document.getElementById('hud').innerHTML = hudHtml();
+  document.getElementById('hint').disabled = true;
+  document.getElementById('skip').disabled = true;
+  document.getElementById('go').textContent = Q.i + 1 >= Q.list.length ? 'Naar de uitslag' : 'Volgende';
+  document.getElementById('ans').focus({preventScroll:true});
+  clearTimeout(advance);
+  advance = setTimeout(next, r.ok ? 800 : 2300);
+}
+function next() {
+  clearTimeout(advance); advance = null;
+  if (!Q || Q.phase !== 'fb') return;
+  Q.i++;
+  if (Q.i >= Q.list.length) result(); else showQuestion();
+}
+
+/* ---------- uitslag ---------- */
+function result() {
+  stopTimers();
+  const n = Q.list.length, pct = Math.round(Q.score / n * 100);
+  store.stats.played++;
+  if (store.stats.best === null || pct > store.stats.best) store.stats.best = pct;
+  save();
+  const wrong = Q.log.filter(l => !l.ok);
+  const goodOnes = Q.log.filter(l => l.ok);
+  const fastest = goodOnes.length ? goodOnes.reduce((a, b) => b.ms < a.ms ? b : a) : null;
+  const msg = pct >= 95 ? "Dit zijn geen logo's meer, dit zijn oude bekenden."
+    : pct >= 80 ? 'Sterk. Jij hebt ook elke uitwedstrijd gezien.'
+    : pct >= 60 ? 'Nette middenmoot, met een beetje Europees voetbal.'
+    : pct >= 40 ? 'Degradatiezone, maar nog volop kans op herstel.'
+    : 'Dat wordt oefenen. Nog een keer?';
+  app.className = '';
+  app.innerHTML = `
+  <div class="result">
+    ${Q.redo ? '' : `<div class="trophyhead">${trophy(Q.lg, Math.min(lgByKey(Q.lg).h + 14, 110))}<div><b>${lgByKey(Q.lg).name}</b><small style="display:flex;align-items:center;gap:8px">${regIcon(Q.rg, 20)} ${REGIONS.find(r => r.k === Q.rg).name} &middot; ${n} logo's</small></div></div>`}
+    <div><div class="score">${fmt(Q.score)}<small>/ ${n}</small></div>
+      <p class="lede" style="margin-top:12px">${msg}</p>
+      <p class="facts" style="margin:8px 0 0"><span>${pct}%</span>${Q.best >= 3 ? `<span>langste reeks: ${Q.best}</span>` : ''}</p></div>
+    <div class="times">
+      <div class="tile"><b>${fmtTime(Q.spent)}</b><span>totale tijd</span></div>
+      <div class="tile"><b>${fmtSec(Q.spent / n)}</b><span>gemiddeld per logo</span></div>
+      <div class="tile"><b>${fastest ? fmtSec(fastest.ms) : '-'}</b><span>${fastest ? 'snelste: ' + esc(fastest.it.name) : 'snelste goede antwoord'}</span></div>
+    </div>
+    ${Q.redo ? '' : `<div class="panel" id="boardbox"><h2>Klassement</h2>
+      <p class="facts" style="margin:0 0 10px">Optioneel: zet deze ronde op de ranglijst.</p>
+      <div class="bform"><input type="text" id="bname" maxlength="24" placeholder="Je naam" autocomplete="off" value="${esc(store.lastName || '')}"><button class="btn primary" id="bsave">Op het klassement</button></div></div>`}
+    ${wrong.length ? `<div><h2 style="font-size:28px;margin-bottom:10px">Nog even leren</h2>
+      <ul class="miss-list">${wrong.map(l => `<li class="miss"><div class="t"><img src="${esc(l.it.src)}" alt=""></div><div><b>${esc(l.it.name)}</b><span>${l.skipped || !l.typed ? 'gepast' : 'jij: ' + esc(l.typed)}</span></div></li>`).join('')}</ul></div>` : ''}
+    <div class="actions">
+      <button class="btn primary" id="again">Nog een keer</button>
+      ${wrong.length ? '<button class="btn ghost" id="redo">Alleen de foute opnieuw</button>' : ''}
+      <button class="btn ghost" id="back">Terug naar start</button>
+    </div>
+  </div>`;
+  document.getElementById('again').addEventListener('click', () => {
+    const L = lgByKey(Q.lg), p = shuffle(poolFor(Q.rg));
+    startQuiz(L.n ? p.slice(0, L.n) : p, false, {lg:Q.lg, rg:Q.rg});
+  });
+  const bsave = document.getElementById('bsave');
+  if (bsave) {
+    const doSave = () => {
+      const name = document.getElementById('bname').value.trim().slice(0, 24) || 'Anoniem';
+      store.lastName = name; if (!Array.isArray(store.board)) store.board = [];
+      const e = {name, pts:Q.score, n, lg:Q.lg, rg:Q.rg, ms:Math.round(Q.spent), at:Date.now()};
+      store.board.push(e); save();
+      const same = store.board.filter(x => lgOf(x) === Q.lg && rgOf(x) === Q.rg).sort(boardSort);
+      const rank = same.indexOf(e) + 1;
+      document.getElementById('boardbox').innerHTML = `<h2>Klassement</h2><p class="lede" style="margin:0 0 10px">Staat erop: plek ${rank} van ${same.length} in de ${lgByKey(Q.lg).name} (${REGIONS.find(r => r.k === Q.rg).name.toLowerCase()}).</p><button class="btn ghost" id="seeboard">Bekijk klassement</button>`;
+      document.getElementById('seeboard').addEventListener('click', () => board(Q.lg, Q.rg));
+    };
+    bsave.addEventListener('click', doSave);
+    document.getElementById('bname').addEventListener('keydown', ev => { if (ev.key === 'Enter') doSave(); });
+  }
+  const redo = document.getElementById('redo');
+  if (redo) redo.addEventListener('click', () => startQuiz(shuffle(wrong.map(l => l.it)), true));
+  document.getElementById('back').addEventListener('click', home);
+  window.scrollTo(0, 0);
+}
+const boardSort = (a, b) => b.pts - a.pts || a.ms - b.ms || a.at - b.at;
+function board(sel, rgSel) {
+  app.className = '';
+  const all = Array.isArray(store.board) ? store.board : [];
+  const cur = LEAGUES.some(l => l.key === sel) ? sel : (LEAGUES.find(l => l.n === chosenCount) || LEAGUES[0]).key;
+  const rg = REGIONS.some(r => r.k === rgSel) ? rgSel : chosenRegion;
+  const rows = all.filter(x => lgOf(x) === cur && rgOf(x) === rg).sort(boardSort);
+  const L = lgByKey(cur);
+  app.innerHTML = `<div class="home">
+    <h1 style="font-size:44px">Klassement</h1>
+    <div class="lgs" role="group" aria-label="Competitie">${LEAGUES.map(l => `<button type="button" class="lg${l.key === 'champions' ? ' champ' : ''}" data-k="${l.key}" aria-pressed="${l.key === cur}">${trophy(l.key, Math.round(l.h * 0.8))}<small>${l.name}</small></button>`).join('')}</div>
+    <div class="rgs" role="group" aria-label="Welke clubs">${REGIONS.map(r => `<button type="button" class="rgb" data-r="${r.k}" aria-pressed="${r.k === rg}">${regIcon(r.k, 24)}<b>${r.name}</b></button>`).join('')}</div>
+    <div class="trophyhead">${trophy(cur, Math.min(L.h + 24, 120))}<div><b>${L.name}</b><small>${rows.length ? rows.length + (rows.length === 1 ? ' score' : ' scores') : 'Nog geen scores'}</small></div></div>
+    ${rows.length ? `<table class="btable"><thead><tr><th>#</th><th>Naam</th><th>Tijd</th><th>Punten</th><th></th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${fmtTime(r.ms)}</td><td>${fmt(r.pts)}</td><td><button type="button" class="mini del" data-at="${r.at}" aria-label="Verwijder">x</button></td></tr>`).join('')}
+    </tbody></table>` : '<p class="lede">Hier staat nog niemand. Speel een ronde en zet jezelf erop.</p>'}
+    <div><button class="btn ghost" id="bback">Terug naar start</button></div></div>`;
+  app.querySelectorAll('.lg').forEach(b => b.addEventListener('click', () => board(b.dataset.k, rg)));
+  app.querySelectorAll('.rgb').forEach(b => b.addEventListener('click', () => board(cur, b.dataset.r)));
+  app.querySelectorAll('.del').forEach(b => b.addEventListener('click', () => {
+    if (!confirm('Deze score van het klassement halen?')) return;
+    store.board = store.board.filter(x => String(x.at) !== b.dataset.at); save(); board(cur, rg);
+  }));
+  document.getElementById('bback').addEventListener('click', home);
+  window.scrollTo(0, 0);
+}
+</script>
+<script>
+/* ---------- beheer ---------- */
+let adminMsg = '';
+const LANDEN = ['Nederland','België','Duitsland','Engeland','Schotland','Wales','Ierland','Noord-Ierland','Frankrijk','Spanje','Portugal','Italië','Oostenrijk','Zwitserland','Denemarken','Noorwegen','Zweden','Finland','IJsland','Polen','Tsjechië','Slowakije','Hongarije','Roemenië','Bulgarije','Servië','Kroatië','Slovenië','Bosnië en Herzegovina','Griekenland','Cyprus','Turkije','Israël','Rusland','Oekraïne','Wit-Rusland','Kazachstan','Azerbeidzjan','Armenië','Moldavië','Monaco','Andorra','Argentinië','Brazilië','Chili','Colombia','Ecuador','Uruguay','Paraguay','Bolivia','Mexico','Verenigde Staten','Canada','Saoedi-Arabië','Verenigde Arabische Emiraten','Japan','Zuid-Korea','Australië','Nieuw-Zeeland','China','Marokko','Tunesië','Egypte','Zuid-Afrika'];
+function rowHtml(it) {
+  const pill = !it.name ? '<span class="pill todo">Naam ontbreekt</span>' : it.guess ? '<span class="pill guess">Gok, klopt dit?</span>' : '<span class="pill">Klaar</span>';
+  return `<li class="row" data-id="${esc(it.id)}">
+    <div class="thumb"><img src="${esc(it.src)}" alt="" loading="lazy"></div>
+    <div class="fields">
+      <label>Naam<input type="text" class="nm" value="${esc(it.name)}" autocomplete="off" spellcheck="false" placeholder="Naam van de club"></label>
+      <label>Ook goed (met komma's)<input type="text" class="al" value="${esc(it.alias.join(', '))}" autocomplete="off" spellcheck="false" placeholder="bijv. korte naam of bijnaam"></label>
+      <div class="two">
+        <label>Label<select class="rg"><option value="" ${it.reg===''?'selected':''}>Geen</option><option value="EU" ${it.reg==='EU'?'selected':''}>Europees</option><option value="WW" ${it.reg==='WW'?'selected':''}>Wereld</option></select></label>
+        <label>Land<input type="text" class="ld" list="landen" value="${esc(it.land)}" autocomplete="off" spellcheck="false" placeholder="bijv. Nederland"></label>
+      </div>
+      <div class="meta"><span class="st">${pill}</span>
+        ${it.guess ? '<button type="button" class="mini ok">Klopt</button>' : ''}
+        ${it.custom ? '<button type="button" class="mini del">Verwijderen</button>' : ''}</div>
+    </div></li>`;
+}
+function admin(focusId) {
+  app.className = 'wide';
+  const all = items();
+  const sorted = all.slice().sort((a, b) => (!!a.name) - (!!b.name));
+  const missing = all.filter(x => !x.name).length;
+  app.innerHTML = `
+  <div class="top"><h1>Beheer</h1><button class="btn ghost" id="back" type="button">Klaar</button></div>
+  ${!storageOk ? '<div class="warn">Opslaan lukt in deze weergave niet. Je wijzigingen blijven alleen staan zolang deze pagina open is.</div>' : ''}
+  ${adminMsg ? `<div class="warn">${esc(adminMsg)}</div>` : ''}
+  <p class="lede" style="max-width:none">${missing ? `${missing} ${missing === 1 ? 'logo heeft' : "logo's hebben"} nog geen naam en ${missing === 1 ? 'staat' : 'staan'} bovenaan.` : "Alle logo's hebben een naam."} Alles wat je hier typt wordt vanzelf bewaard in deze browser.</p>
+  <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple class="sr">Sleep logo's hierheen of tik om te kiezen. Staat de clubnaam in de bestandsnaam (bijv. Ajax.png), dan wordt die overgenomen.</label>
+  <datalist id="landen">${LANDEN.map(l => `<option value="${l}">`).join('')}</datalist>
+  <p class="lede" style="max-width:none">Per club kun je ook het label (Europees of Wereld) en het land aanpassen. <a href="https://claude.ai/artifact/U7uZ3cSbtBifw9SDajahaF" target="_blank" rel="noopener" style="color:inherit">Open het overzicht met alle logo's</a>, handig om snel te controleren.</p>
+  <details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700">Lijst van alle clubs (naam, label, land)</summary>
+    <textarea id="lijst" readonly style="width:100%;height:160px;margin-top:8px;font-size:13px;border-radius:10px;padding:8px;box-sizing:border-box"></textarea></details>
+  <ul class="rows" id="rows">${sorted.map(rowHtml).join('')}</ul>
+  <p style="margin-top:22px"><button class="link" id="reset" type="button">Alles terugzetten naar het begin</button></p>`;
+  adminMsg = '';
+  const fillList = () => { document.getElementById('lijst').value = 'id;club;label;land\n' + items().map(x => [x.id, x.name, x.reg === 'EU' ? 'Europees' : x.reg === 'WW' ? 'Wereld' : '', x.land].join(';')).join('\n'); };
+  fillList(); document.getElementById('rows').addEventListener('input', fillList);
+  document.getElementById('back').addEventListener('click', home);
+  const rows = document.getElementById('rows');
+  rows.addEventListener('input', e => {
+    const row = e.target.closest('.row'); if (!row) return;
+    const id = row.dataset.id;
+    if (e.target.classList.contains('nm')) update(id, {name:e.target.value});
+    if (e.target.classList.contains('rg')) update(id, {reg:e.target.value});
+    if (e.target.classList.contains('ld')) update(id, {land:e.target.value.trim()});
+    if (e.target.classList.contains('al')) update(id, {alias:e.target.value.split(/[,;\n]/).map(s => s.trim()).filter(Boolean)});
+    const it = items().find(x => x.id === id);
+    row.querySelector('.st').innerHTML = !it.name ? '<span class="pill todo">Naam ontbreekt</span>' : it.guess ? '<span class="pill guess">Gok, klopt dit?</span>' : '<span class="pill">Klaar</span>';
+  });
+  rows.addEventListener('click', e => {
+    const row = e.target.closest('.row'); if (!row) return;
+    const id = row.dataset.id;
+    if (e.target.classList.contains('ok')) { store.edits[id] = {...(store.edits[id] || {}), confirmed:true}; save(); admin(); }
+    if (e.target.classList.contains('del')) { store.custom = store.custom.filter(c => c.id !== id); save(); admin(); }
+  });
+  const file = document.getElementById('file'), drop = document.getElementById('drop');
+  file.addEventListener('change', () => addFiles([...file.files]));
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+  const reset = document.getElementById('reset'); let armed = false;
+  reset.addEventListener('click', () => {
+    if (!armed) { armed = true; reset.textContent = 'Zeker weten? Tik nog een keer, eigen logo\'s en namen verdwijnen.'; setTimeout(() => { armed = false; reset.textContent = 'Alles terugzetten naar het begin'; }, 5000); return; }
+    store = {edits:{}, custom:[], stats:{best:null, played:0}}; save(); admin();
+  });
+  if (focusId) { const r = rows.querySelector(`[data-id="${CSS.escape(focusId)}"] .nm`); if (r) { r.scrollIntoView({block:'center'}); r.focus(); } }
+}
+function update(id, patch) {
+  const c = store.custom.find(x => x.id === id);
+  if (c) Object.assign(c, patch); else store.edits[id] = {...(store.edits[id] || {}), ...patch};
+  save();
+}
+function fileToData(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const w = img.naturalWidth || 450, h = img.naturalHeight || 450, s0 = Math.min(1, 900 / Math.max(w, h));
+      const c0 = document.createElement('canvas'); c0.width = Math.max(1, Math.round(w * s0)); c0.height = Math.max(1, Math.round(h * s0));
+      const x0 = c0.getContext('2d', {willReadFrequently:true});
+      x0.fillStyle = '#fff'; x0.fillRect(0, 0, c0.width, c0.height); x0.drawImage(img, 0, 0, c0.width, c0.height);
+      // witruimte wegsnijden: alles wat bijna wit is telt als achtergrond
+      const d = x0.getImageData(0, 0, c0.width, c0.height).data;
+      let minX = c0.width, minY = c0.height, maxX = -1, maxY = -1;
+      for (let y = 0; y < c0.height; y++) for (let x = 0; x < c0.width; x++) {
+        const i = (y * c0.width + x) * 4;
+        if (Math.min(d[i], d[i+1], d[i+2]) < 215) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+      }
+      if (maxX < 0) { minX = 0; minY = 0; maxX = c0.width - 1; maxY = c0.height - 1; }
+      const cw = maxX - minX + 1, ch = maxY - minY + 1, S = 520, FIT = 468, k = FIT / Math.max(cw, ch);
+      const c = document.createElement('canvas'); c.width = S; c.height = S;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+      const dw = Math.round(cw * k), dh = Math.round(ch * k);
+      g.drawImage(c0, minX, minY, cw, ch, Math.round((S - dw) / 2), Math.round((S - dh) / 2), dw, dh);
+      res(c.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('geen afbeelding')); };
+    img.src = url;
+  });
+}
+async function addFiles(files) {
+  let firstId = null, failed = 0;
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) { failed++; continue; }
+    try {
+      const src = await fileToData(f);
+      let stem = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      if (/^(logo|image|img|screenshot|afbeelding|foto|\d)/i.test(stem)) stem = '';
+      const id = 'c' + Date.now() + Math.floor(Math.random() * 1000);
+      store.custom.push({id, name:stem, alias:[], src});
+      if (!firstId) firstId = id;
+    } catch (e) { failed++; }
+  }
+  save();
+  adminMsg = failed ? failed + (failed === 1 ? ' bestand' : ' bestanden') + ' kon ik niet lezen als afbeelding.' : '';
+  admin(firstId);
+}
+
+home();
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body>
+</html>
