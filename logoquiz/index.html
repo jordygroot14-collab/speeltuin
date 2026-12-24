@@ -143,6 +143,21 @@ form.ans{display:flex;flex-direction:column;gap:10px}
 .trophyhead{display:flex;align-items:center;gap:14px;margin:10px 0}
 .trophyhead b{font:700 22px var(--body)}
 .trophyhead small{display:block;opacity:.8;font-size:13px}
+/* ABC-variant: club + land */
+.panel{position:relative}
+.abct{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:999px;border:2px solid rgba(241,238,227,.35);background:transparent;color:var(--chalk);cursor:pointer;font:900 17px/1 var(--display);letter-spacing:.06em}
+.abct i{display:block;width:34px;height:20px;border-radius:999px;background:rgba(241,238,227,.25);position:relative;transition:background .15s}
+.abct i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--chalk);transition:transform .15s}
+.abct[aria-pressed=true]{background:var(--flood);color:var(--ink);border-color:var(--flood)}
+.abct[aria-pressed=true] i{background:var(--ink)}
+.abct[aria-pressed=true] i::after{transform:translateX(14px);background:var(--flood)}
+.abcnote{margin:10px 0 0;font-size:14px;opacity:.9}
+.abct + h2{min-height:36px;margin-bottom:0!important}
+.abc-q .stage{width:min(100%,34svh);max-width:400px;margin-bottom:12px}
+.abc-q form.ans{gap:8px}
+.abc-q input[type=text]{height:50px}
+.modes{display:flex;gap:8px}
+.modes .rgb{flex:1;flex-direction:row;justify-content:center;padding:8px 6px}
 /* iPhone: alles op een scherm, Aftrap altijd in beeld */
 @media (max-width:480px){
   #app{padding-top:max(10px,env(safe-area-inset-top))}
@@ -286,10 +301,10 @@ const BASE = [
   {id:"l113", name:"Aris Limassol", alias:["Aris Limasol", "Aris"], reg:"EU",land:"Cyprus"},
   {id:"l114", name:"Real Oviedo", alias:["Oviedo"],reg:"EU",land:"Spanje"},
   {id:"l115", name:"Atlético Madrid", alias:["Atletico Madrid", "Atleti"], reg:"EU",land:"Spanje"},
-  {id:"l116", name:"Wrexham", alias:["Wrexham AFC"], reg:"EU",land:"Wales"},
+  {id:"l116", name:"Wrexham", alias:["Wrexham AFC"], reg:"EU",land:"Engeland"},
   {id:"l117", name:"Maribor", alias:["NK Maribor"],reg:"EU",land:"Slovenië"},
   {id:"l118", name:"Sporting Kansas City", alias:["Sporting KC", "Kansas City"], reg:"WW",land:"Verenigde Staten"},
-  {id:"l119", name:"Andorra", alias:["FC Andorra"],reg:"EU",land:"Andorra"},
+  {id:"l119", name:"Andorra", alias:["FC Andorra"],reg:"EU",land:"Spanje"},
   {id:"l120", name:"Espérance Tunis", alias:["Esperance Tunis", "Esperance", "Espérance de Tunis"], reg:"WW",land:"Tunesië"},
   {id:"l121", name:"Coventry City", alias:["Coventry"], reg:"EU",land:"Engeland"},
   {id:"l122", name:"Club Brugge", alias:["Brugge"], reg:"EU",land:"België"},
@@ -312,7 +327,7 @@ const BASE = [
   {id:"l139", name:"Levante", alias:["Levante UD"], reg:"EU",land:"Spanje"},
   {id:"l140", name:"Genoa", alias:["Genoa CFC"],reg:"EU",land:"Italië"},
   {id:"l141", name:"Dinamo Minsk", alias:["Dynamo Minsk"],reg:"EU",land:"Wit-Rusland"},
-  {id:"l142", name:"AS Monaco", alias:["Monaco"], reg:"EU",land:"Monaco"},
+  {id:"l142", name:"AS Monaco", alias:["Monaco"], reg:"EU",land:"Frankrijk"},
   {id:"l143", name:"Deportivo Cali", alias:["Deportivo Cali"], reg:"WW",land:"Colombia"},
   {id:"l144", name:"Malmö FF", alias:["Malmö", "Malmo", "Malmo FF"], reg:"EU",land:"Zweden"},
   {id:"l145", name:"Napoli", alias:["SSC Napoli", "Napels"],reg:"EU",land:"Italië"},
@@ -338,7 +353,7 @@ const BASE = [
   {id:"l165", name:"Braga", alias:["SC Braga", "Sporting Braga"], reg:"EU",land:"Portugal"},
   {id:"l166", name:"Hapoel Beër Sheva", alias:["Hapoel Beer Sheva", "Hapoel Be'er Sheva", "Hapoel Beersheba"],reg:"EU",land:"Israël"},
   {id:"l167", name:"Inter Miami", alias:["Inter Miami CF"], reg:"WW",land:"Verenigde Staten"},
-  {id:"l168", name:"Swansea City", alias:["Swansea"],reg:"EU",land:"Wales"},
+  {id:"l168", name:"Swansea City", alias:["Swansea"],reg:"EU",land:"Engeland"},
   {id:"l169", name:"Elversberg", alias:["SV Elversberg"], reg:"EU",land:"Duitsland"},
   {id:"l170", name:"Huracán", alias:["Club Atlético Huracán", "Huracan"], reg:"WW",land:"Argentinië"},
   {id:"l171", name:"Darmstadt", alias:["Darmstadt 98", "SV Darmstadt 98"],reg:"EU",land:"Duitsland"},
@@ -362,7 +377,6 @@ const BASE = [
   {id:"l189", name:"Al-Shabab", alias:["Al Shabab"], reg:"WW",land:"Saoedi-Arabië"},
   {id:"l190", name:"Tigres UANL", alias:["Tigres"], reg:"WW",land:"Mexico"},
   {id:"l191", name:"FC Zürich", alias:["Zürich", "Zurich", "FC Zurich"], reg:"EU",land:"Zwitserland"},
-  {id:"l192", name:"Breiðablik", alias:["Breidablik"],reg:"EU",land:"IJsland"},
   {id:"l193", name:"Mjällby", alias:["Mjallby", "Mjällby AIF"], reg:"EU",land:"Zweden"},
   {id:"l194", name:"Columbus Crew", alias:["Columbus"], reg:"WW",land:"Verenigde Staten"},
   {id:"l195", name:"Colo-Colo", alias:["Colo Colo"], reg:"WW",land:"Chili"},
@@ -483,7 +497,7 @@ const BASE = [
   {id:"l310", name:"Olympiakos", alias:["Olympiacos", "Olympiakos Piraeus"],reg:"EU",land:"Griekenland"},
   {id:"l311", name:"Nice", alias:["OGC Nice"], reg:"EU",land:"Frankrijk"},
   {id:"l312", name:"Deportivo Alavés", alias:["Alavés", "Alaves"], reg:"EU",land:"Spanje"},
-  {id:"l313", name:"Cardiff City", alias:["Cardiff"],reg:"EU",land:"Wales"},
+  {id:"l313", name:"Cardiff City", alias:["Cardiff"],reg:"EU",land:"Engeland"},
   {id:"l314", name:"Elfsborg", alias:["IF Elfsborg"],reg:"EU",land:"Zweden"},
   {id:"l315", name:"Shamrock Rovers", alias:["Shamrock"], reg:"EU",land:"Ierland"},
   {id:"l316", name:"Auxerre", alias:["AJ Auxerre"], reg:"EU",land:"Frankrijk"},
@@ -600,7 +614,7 @@ const BASE = [
   {id:"l427", name:"Bohemian FC", alias:["Bohemians", "Bohemian", "Bohs", "Bohemian Football Club"],reg:"EU",land:"Ierland"},
   {id:"l428", name:"CD Tenerife", alias:["Tenerife"],reg:"EU",land:"Spanje"},
   {id:"l429", name:"Cork City", alias:["Cork City FC", "Cork"],reg:"EU",land:"Ierland"},
-  {id:"l430", name:"Derry City", alias:["Derry City FC", "Derry"],reg:"EU",land:"Noord-Ierland"},
+  {id:"l430", name:"Derry City", alias:["Derry City FC", "Derry"],reg:"EU",land:"Ierland"},
   {id:"l431", name:"Kilmarnock", alias:["Kilmarnock FC", "Killie"],reg:"EU",land:"Schotland"},
   {id:"l432", name:"Lincoln City", alias:["Lincoln City FC", "Lincoln", "Imps"],reg:"EU",land:"Engeland"},
   {id:"l433", name:"Shrewsbury Town", alias:["Shrewsbury", "Shrewsbury Town FC", "Shrews"],reg:"EU",land:"Engeland"},
@@ -612,7 +626,7 @@ const BASE = [
 ];
 
 /* ---------- opslag ---------- */
-const DATA_REV = '2026-12-24a';   // ophogen zodra Claude wijzigingen heeft verwerkt
+const DATA_REV = '2026-12-25a';   // ophogen zodra Claude wijzigingen heeft verwerkt
 const KEY = 'logoquiz.v1';
 let store = {edits:{}, custom:[], stats:{best:null, played:0}, board:[], lastName:''};
 let storageOk = true;
@@ -671,6 +685,25 @@ function judgeAnswer(input, it) {
   return best ? {ok:true, dist:best.dist, cand:best.cand} : {ok:false};
 }
 
+/* ---------- ABC: club + land van de competitie ---------- */
+const LAND_ALIAS = {'Verenigde Staten':['VS','USA','Amerika','Verenigde Staten van Amerika','United States'], 'Engeland':['England'], 'Duitsland':['Germany'], 'Spanje':['Spain'], 'Italië':['Italy'], 'Frankrijk':['France'], 'Nederland':['Holland','The Netherlands'], 'België':['Belgium'], 'Zwitserland':['Switzerland'], 'Saoedi-Arabië':['Saudi Arabië','Saudi Arabia','Saoedi Arabië','Saudi-Arabië'], 'Verenigde Arabische Emiraten':['VAE','UAE','Emiraten','Dubai'], 'Bosnië en Herzegovina':['Bosnië','Bosnië Herzegovina','Bosnia'], 'Tsjechië':['Czechia','Tsjechie','Tsjechische Republiek'], 'Wit-Rusland':['Belarus'], 'Rusland':['Russia'], 'Turkije':['Turkey'], 'Griekenland':['Greece'], 'Schotland':['Scotland'], 'Brazilië':['Brazil'], 'Argentinië':['Argentina'], 'Denemarken':['Denmark'], 'Noorwegen':['Norway'], 'Zweden':['Sweden'], 'Polen':['Poland'], 'Kroatië':['Croatia'], 'Servië':['Serbia'], 'Oekraïne':['Ukraine'], 'Zuid-Korea':['Korea','South Korea'], 'Nieuw-Zeeland':['New Zealand'], 'Zuid-Afrika':['South Africa'], 'Australië':['Australia'], 'Ierland':['Ireland'], 'Noord-Ierland':['Northern Ireland'], 'IJsland':['Iceland'], 'Hongarije':['Hungary'], 'Roemenië':['Romania'], 'Bulgarije':['Bulgaria'], 'Slowakije':['Slovakia'], 'Slovenië':['Slovenia'], 'Marokko':['Morocco'], 'Egypte':['Egypt'], 'Tunesië':['Tunisia'], 'Israël':['Israel'], 'Kazachstan':['Kazakhstan'], 'Azerbeidzjan':['Azerbaijan'], 'Armenië':['Armenia'], 'Moldavië':['Moldova'], 'Letland':['Latvia'], 'Finland':[], 'Oostenrijk':['Austria'], 'Chili':['Chile'], 'Mexico':[], 'Canada':[], 'Japan':[], 'China':[], 'Wales':[], 'Cyprus':[], 'Portugal':[], 'Colombia':[], 'Uruguay':[], 'Paraguay':[], 'Bolivia':[], 'Ecuador':[]};
+// MLS-clubs uit Canada: Canada en Verenigde Staten tellen allebei
+const LAND_EXTRA = {l162:['Verenigde Staten'], l259:['Verenigde Staten'], l377:['Verenigde Staten']};
+function landName(it) { return it.land || ''; }
+function judgeLand(input, it) {
+  const typed = norm(input);
+  if (!typed || !it.land) return {ok:false};
+  const cands = [it.land].concat(LAND_EXTRA[it.id] || []);
+  cands.slice().forEach(c => (LAND_ALIAS[c] || []).forEach(a => cands.push(a)));
+  let best = null;
+  cands.forEach(c => {
+    const t = norm(c); if (!t) return;
+    const d = osa(typed, t);
+    if (d <= tolerance(t.length) && (!best || d < best.dist)) best = {dist:d, cand:c};
+  });
+  return best ? {ok:true, dist:best.dist} : {ok:false};
+}
+
 /* ---------- hulpjes ---------- */
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -694,6 +727,7 @@ const LEAGUES = [
 const lgByKey = k => LEAGUES.find(l => l.key === k) || LEAGUES[0];
 const lgOf = e => e.lg || ({25:'rookie', 50:'conference', 100:'europa', 250:'champions'}[e.n] || 'alles');
 const rgOf = e => e.rg || 'ALL';
+const mdOf = e => e.md || 'club';
 let svgUid = 0;
 function star(cx, cy, r, fill) {
   const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; p.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); }
@@ -748,11 +782,11 @@ const REGIONS = [{k:'EU', name:'Europees'}, {k:'WW', name:'Wereld'}, {k:'ALL', n
 function poolFor(rg) { const ready = items().filter(x => x.name); return rg === 'ALL' ? ready : ready.filter(x => x.reg === rg); }
 
 /* ---------- start ---------- */
-let chosenCount = 25, chosenRegion = 'ALL';
+let chosenCount = 25, chosenRegion = 'ALL', chosenAbc = !!store.abc;
 function startRound() {
   const L = LEAGUES.find(l => l.n === chosenCount) || LEAGUES[0];
   const p = shuffle(poolFor(chosenRegion));
-  startQuiz(L.n ? p.slice(0, L.n) : p, false, {lg:L.key, rg:chosenRegion});
+  startQuiz(L.n ? p.slice(0, L.n) : p, false, {lg:L.key, rg:chosenRegion, abc:chosenAbc});
 }
 function home() {
   stopTimers();
@@ -766,6 +800,7 @@ function home() {
     <h1 class="title">Logo <span>quiz</span></h1>
     <p class="lede">Typ de naam van de club bij het logo. Een typfoutje is geen rode kaart.</p>
     <div class="panel">
+      <button type="button" class="abct" id="abct" aria-pressed="${chosenAbc}" aria-label="ABC-variant: club en land">ABC<i></i></button>
       <h2>Aantal logo's</h2>
       <div class="lgs" role="group" aria-label="Aantal logo's">
         ${LEAGUES.map(L => `<button type="button" class="lg${L.key === 'champions' ? ' champ' : ''}" data-n="${L.n}" aria-pressed="${chosenCount === L.n}" ${L.n > pl.length ? 'disabled' : ''}>${trophy(L.key)}<b>${L.n ? L.n : 'Alles'}</b><small>${L.name}</small></button>`).join('')}
@@ -774,6 +809,7 @@ function home() {
       <div class="rgs" role="group" aria-label="Welke clubs">
         ${REGIONS.map(r => `<button type="button" class="rgb" data-r="${r.k}" aria-pressed="${chosenRegion === r.k}">${regIcon(r.k, 34)}<b>${r.name}</b><small>${poolFor(r.k).length} clubs</small></button>`).join('')}
       </div>
+      ${chosenAbc ? '<p class="abcnote"><b>ABC aan:</b> typ de club én het land van de competitie. Twee punten per logo.</p>' : ''}
     </div>
     <button class="btn primary block" id="start" ${ready.length ? '' : 'disabled'}>Aftrap</button>
     <div class="facts"><span>${ready.length} logo's in de quiz</span>${best !== null ? `<span>Beste score: ${best}%</span>` : ''}<span>${store.stats.played} potjes gespeeld</span></div>
@@ -782,6 +818,7 @@ function home() {
   </div>`;
   app.querySelectorAll('.lg').forEach(b => b.addEventListener('click', () => { chosenCount = +b.dataset.n; home(); }));
   app.querySelectorAll('.rgb').forEach(b => b.addEventListener('click', () => { chosenRegion = b.dataset.r; home(); }));
+  document.getElementById('abct').addEventListener('click', () => { chosenAbc = !chosenAbc; store.abc = chosenAbc; save(); home(); });
   document.getElementById('start').addEventListener('click', startRound);
   document.getElementById('toadmin').addEventListener('click', admin);
   document.getElementById('toboard').addEventListener('click', () => board());
@@ -796,7 +833,7 @@ function elapsed() { return Q.spent + (Q.phase === 'ask' ? performance.now() - Q
 
 function startQuiz(list, redo, meta) {
   stopTimers();
-  Q = {redo:!!redo, lg:(meta && meta.lg) || 'alles', rg:(meta && meta.rg) || 'ALL', list, i:0, score:0, streak:0, best:0, log:[], phase:'ask', hinted:false, spent:0, qStart:0, frozen:''};
+  Q = {redo:!!redo, abc:!!(meta && meta.abc), lg:(meta && meta.lg) || 'alles', rg:(meta && meta.rg) || 'ALL', list, i:0, score:0, streak:0, best:0, log:[], phase:'ask', hinted:false, spent:0, qStart:0, frozen:'', frozenLand:''};
   buildQuiz();
   showQuestion();
 }
@@ -806,13 +843,14 @@ function hudHtml() {
   <div class="sub"><span class="clock" id="clock">${fmtTime(elapsed())}</span><span class="streak">${Q.streak >= 3 ? Q.streak + ' op rij' : ''}</span></div>`;
 }
 function buildQuiz() {
-  app.className = '';
+  app.className = Q.abc ? 'abc-q' : '';
   app.innerHTML = `
   <div id="hud"></div>
   <div class="stage"><div class="logo"><img id="logo" src="" alt="Clublogo, naam weggehaald"></div></div>
   <form class="ans" id="f" autocomplete="off" novalidate>
     <label class="sr" for="ans">Naam van de club</label>
-    <input type="text" id="ans" name="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Welke club is dit?">
+    <input type="text" id="ans" name="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Welke club is dit?" ${Q.abc ? 'enterkeyhint="next"' : ''}>
+    ${Q.abc ? `<label class="sr" for="land">Land van de competitie</label><input type="text" id="land" name="land" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="In welk land speelt de club?">` : ''}
     <button class="btn primary block" id="go" type="submit">Controleer</button>
   </form>
   <div class="tools"><button class="btn ghost" id="hint" type="button">Hint (halve punt)</button><button class="btn ghost" id="skip" type="button">Pas</button></div>
@@ -827,11 +865,21 @@ function buildQuiz() {
     if (!v) { ans.focus(); return; }
     judge(v, false);
   });
+  const landEl = document.getElementById('land');
+  if (landEl) {
+    ans.addEventListener('keydown', e => { if (e.key === 'Enter' && Q.phase === 'ask') { e.preventDefault(); landEl.focus(); } });
+    landEl.addEventListener('input', () => {
+      if (Q.phase === 'fb') { landEl.value = Q.frozenLand; return; }
+      const it = Q.list[Q.i], rc = judgeAnswer(ans.value.trim(), it), rl = judgeLand(landEl.value.trim(), it);
+      if (rc.ok && rc.dist === 0 && rl.ok && rl.dist === 0) judge(ans.value.trim(), false);   // allebei volledig: meteen door
+    });
+  }
   ans.addEventListener('input', () => {
     if (Q.phase === 'fb') { ans.value = Q.frozen; return; }   // tijdens de uitslag van deze vraag telt typen niet mee
     const v = ans.value.trim();
     if (!v) return;
     const r = judgeAnswer(v, Q.list[Q.i]);
+    if (Q.abc) { if (r.ok && r.dist === 0 && !(landEl && landEl.value.trim())) landEl.focus(); return; }   // ABC: na de club door naar het land
     if (r.ok && r.dist === 0) judge(v, false);              // volledig antwoord getypt: meteen door
   });
   document.getElementById('hint').addEventListener('click', () => {
@@ -849,11 +897,12 @@ function buildQuiz() {
 }
 function showQuestion() {
   const it = Q.list[Q.i];
-  Q.phase = 'ask'; Q.hinted = false; Q.frozen = ''; Q.qStart = performance.now();
+  Q.phase = 'ask'; Q.hinted = false; Q.frozen = ''; Q.frozenLand = ''; Q.qStart = performance.now();
   document.getElementById('logo').src = it.src;
   document.getElementById('hud').innerHTML = hudHtml();
   const ans = document.getElementById('ans');
   ans.value = '';
+  const landEl = document.getElementById('land'); if (landEl) landEl.value = '';
   document.getElementById('fb').innerHTML = '';
   document.getElementById('hintbox').textContent = '';
   document.getElementById('go').textContent = 'Controleer';
@@ -867,19 +916,26 @@ function judge(typed, skipped) {
   const it = Q.list[Q.i];
   const ms = performance.now() - Q.qStart;
   const r = skipped ? {ok:false} : judgeAnswer(typed, it);
-  Q.phase = 'fb'; Q.frozen = document.getElementById('ans').value; Q.spent += ms;
-  if (r.ok) { Q.score += Q.hinted ? 0.5 : 1; Q.streak++; Q.best = Math.max(Q.best, Q.streak); } else { Q.streak = 0; }
-  Q.log.push({it, typed, ok:r.ok, skipped, hinted:Q.hinted, ms});
+  const landEl = document.getElementById('land');
+  const typedLand = landEl ? landEl.value.trim() : '';
+  const rl = Q.abc ? (skipped ? {ok:false} : judgeLand(typedLand, it)) : null;
+  Q.phase = 'fb'; Q.frozen = document.getElementById('ans').value; Q.frozenLand = landEl ? landEl.value : ''; Q.spent += ms;
+  if (r.ok) Q.score += Q.hinted ? 0.5 : 1;
+  if (rl && rl.ok) Q.score += 1;
+  const full = r.ok && (!rl || rl.ok);
+  if (full) { Q.streak++; Q.best = Math.max(Q.best, Q.streak); } else { Q.streak = 0; }
+  Q.log.push({it, typed, ok:r.ok, skipped, hinted:Q.hinted, ms, typedLand, landOk:rl ? rl.ok : null});
+  const landLine = !rl ? '' : rl.ok ? `<p>Land: <b>${esc(it.land)}</b>, goed.</p>` : `<p>Land: <b>${esc(it.land)}</b>${typedLand ? ` (jij: ${esc(typedLand)})` : ''}</p>`;
   let html;
   if (r.ok) {
     html = `<div class="fb"><div class="big good">${pick(['Goed!','Raak.','Scherp.','Daar is-ie.','Netjes.'])}</div>
       <p class="ans-name">${esc(it.name)}</p>
       ${r.dist > 0 ? `<p>Jij typte "${esc(typed)}", dat rekenen we gewoon goed.</p>` : ''}
-      ${Q.hinted ? '<p>Met hint, dus een halve punt.</p>' : ''}</div>`;
+      ${Q.hinted ? '<p>Met hint, dus een halve punt.</p>' : ''}${landLine}</div>`;
   } else {
     html = `<div class="fb bad"><div class="big bad">${skipped ? 'Gepast.' : pick(['Helaas.','Mis.','Net niet.','Auw.'])}</div>
       <p>Dit was <span class="ans-name">${esc(it.name)}</span></p>
-      ${!skipped && typed ? `<p>Jij typte: ${esc(typed)}</p>` : ''}
+      ${!skipped && typed ? `<p>Jij typte: ${esc(typed)}</p>` : ''}${landLine}
       <p class="skiphint">Enter gaat meteen door.</p></div>`;
   }
   document.getElementById('fb').innerHTML = html;
@@ -889,7 +945,7 @@ function judge(typed, skipped) {
   document.getElementById('go').textContent = Q.i + 1 >= Q.list.length ? 'Naar de uitslag' : 'Volgende';
   document.getElementById('ans').focus({preventScroll:true});
   clearTimeout(advance);
-  advance = setTimeout(next, r.ok ? 800 : 2300);
+  advance = setTimeout(next, full ? 900 : 2600);
 }
 function next() {
   clearTimeout(advance); advance = null;
@@ -901,11 +957,11 @@ function next() {
 /* ---------- uitslag ---------- */
 function result() {
   stopTimers();
-  const n = Q.list.length, pct = Math.round(Q.score / n * 100);
+  const n = Q.list.length, mx = n * (Q.abc ? 2 : 1), pct = Math.round(Q.score / mx * 100);
   store.stats.played++;
-  if (store.stats.best === null || pct > store.stats.best) store.stats.best = pct;
+  if (!Q.abc && (store.stats.best === null || pct > store.stats.best)) store.stats.best = pct;
   save();
-  const wrong = Q.log.filter(l => !l.ok);
+  const wrong = Q.log.filter(l => !l.ok || l.landOk === false);
   const goodOnes = Q.log.filter(l => l.ok);
   const fastest = goodOnes.length ? goodOnes.reduce((a, b) => b.ms < a.ms ? b : a) : null;
   const msg = pct >= 95 ? "Dit zijn geen logo's meer, dit zijn oude bekenden."
@@ -916,10 +972,10 @@ function result() {
   app.className = '';
   app.innerHTML = `
   <div class="result">
-    ${Q.redo ? '' : `<div class="trophyhead">${trophy(Q.lg, Math.min(lgByKey(Q.lg).h + 14, 110))}<div><b>${lgByKey(Q.lg).name}</b><small style="display:flex;align-items:center;gap:8px">${regIcon(Q.rg, 20)} ${REGIONS.find(r => r.k === Q.rg).name} &middot; ${n} logo's</small></div></div>`}
-    <div><div class="score">${fmt(Q.score)}<small>/ ${n}</small></div>
+    ${Q.redo ? '' : `<div class="trophyhead">${trophy(Q.lg, Math.min(lgByKey(Q.lg).h + 14, 110))}<div><b>${lgByKey(Q.lg).name}</b><small style="display:flex;align-items:center;gap:8px">${regIcon(Q.rg, 20)} ${REGIONS.find(r => r.k === Q.rg).name} &middot; ${n} logo's${Q.abc ? ' &middot; ABC' : ''}</small></div></div>`}
+    <div><div class="score">${fmt(Q.score)}<small>/ ${mx}</small></div>
       <p class="lede" style="margin-top:12px">${msg}</p>
-      <p class="facts" style="margin:8px 0 0"><span>${pct}%</span>${Q.best >= 3 ? `<span>langste reeks: ${Q.best}</span>` : ''}</p></div>
+      <p class="facts" style="margin:8px 0 0"><span>${pct}%</span>${Q.best >= 3 ? `<span>langste reeks: ${Q.best}${Q.abc ? ' (club + land)' : ''}</span>` : ''}</p></div>
     <div class="times">
       <div class="tile"><b>${fmtTime(Q.spent)}</b><span>totale tijd</span></div>
       <div class="tile"><b>${fmtSec(Q.spent / n)}</b><span>gemiddeld per logo</span></div>
@@ -929,7 +985,7 @@ function result() {
       <p class="facts" style="margin:0 0 10px">Optioneel: zet deze ronde op de ranglijst.</p>
       <div class="bform"><input type="text" id="bname" maxlength="24" placeholder="Je naam" autocomplete="off" value="${esc(store.lastName || '')}"><button class="btn primary" id="bsave">Op het klassement</button></div></div>`}
     ${wrong.length ? `<div><h2 style="font-size:28px;margin-bottom:10px">Nog even leren</h2>
-      <ul class="miss-list">${wrong.map(l => `<li class="miss"><div class="t"><img src="${esc(l.it.src)}" alt=""></div><div><b>${esc(l.it.name)}</b><span>${l.skipped || !l.typed ? 'gepast' : 'jij: ' + esc(l.typed)}</span></div></li>`).join('')}</ul></div>` : ''}
+      <ul class="miss-list">${wrong.map(l => `<li class="miss"><div class="t"><img src="${esc(l.it.src)}" alt=""></div><div><b>${esc(l.it.name)}</b><span>${l.skipped || !l.typed ? 'gepast' : 'jij: ' + esc(l.typed)}${l.landOk === null ? '' : ' &middot; ' + esc(l.it.land) + (l.landOk ? ' goed' : (l.typedLand ? ' (jij: ' + esc(l.typedLand) + ')' : ' (leeg)'))}</span></div></li>`).join('')}</ul></div>` : ''}
     <div class="actions">
       <button class="btn primary" id="again">Nog een keer</button>
       ${wrong.length ? '<button class="btn ghost" id="redo">Alleen de foute opnieuw</button>' : ''}
@@ -938,50 +994,53 @@ function result() {
   </div>`;
   document.getElementById('again').addEventListener('click', () => {
     const L = lgByKey(Q.lg), p = shuffle(poolFor(Q.rg));
-    startQuiz(L.n ? p.slice(0, L.n) : p, false, {lg:Q.lg, rg:Q.rg});
+    startQuiz(L.n ? p.slice(0, L.n) : p, false, {lg:Q.lg, rg:Q.rg, abc:Q.abc});
   });
   const bsave = document.getElementById('bsave');
   if (bsave) {
     const doSave = () => {
       const name = document.getElementById('bname').value.trim().slice(0, 24) || 'Anoniem';
       store.lastName = name; if (!Array.isArray(store.board)) store.board = [];
-      const e = {name, pts:Q.score, n, lg:Q.lg, rg:Q.rg, ms:Math.round(Q.spent), at:Date.now()};
+      const e = {name, pts:Q.score, n, lg:Q.lg, rg:Q.rg, md:Q.abc ? 'abc' : 'club', ms:Math.round(Q.spent), at:Date.now()};
       store.board.push(e); save();
-      const same = store.board.filter(x => lgOf(x) === Q.lg && rgOf(x) === Q.rg).sort(boardSort);
+      const same = store.board.filter(x => lgOf(x) === Q.lg && rgOf(x) === Q.rg && mdOf(x) === e.md).sort(boardSort);
       const rank = same.indexOf(e) + 1;
-      document.getElementById('boardbox').innerHTML = `<h2>Klassement</h2><p class="lede" style="margin:0 0 10px">Staat erop: plek ${rank} van ${same.length} in de ${lgByKey(Q.lg).name} (${REGIONS.find(r => r.k === Q.rg).name.toLowerCase()}).</p><button class="btn ghost" id="seeboard">Bekijk klassement</button>`;
-      document.getElementById('seeboard').addEventListener('click', () => board(Q.lg, Q.rg));
+      document.getElementById('boardbox').innerHTML = `<h2>Klassement</h2><p class="lede" style="margin:0 0 10px">Staat erop: plek ${rank} van ${same.length} in de ${lgByKey(Q.lg).name} (${REGIONS.find(r => r.k === Q.rg).name.toLowerCase()}${Q.abc ? ', ABC' : ''}).</p><button class="btn ghost" id="seeboard">Bekijk klassement</button>`;
+      document.getElementById('seeboard').addEventListener('click', () => board(Q.lg, Q.rg, e.md));
     };
     bsave.addEventListener('click', doSave);
     document.getElementById('bname').addEventListener('keydown', ev => { if (ev.key === 'Enter') doSave(); });
   }
   const redo = document.getElementById('redo');
-  if (redo) redo.addEventListener('click', () => startQuiz(shuffle(wrong.map(l => l.it)), true));
+  if (redo) redo.addEventListener('click', () => startQuiz(shuffle(wrong.map(l => l.it)), true, {abc:Q.abc}));
   document.getElementById('back').addEventListener('click', home);
   window.scrollTo(0, 0);
 }
 const boardSort = (a, b) => b.pts - a.pts || a.ms - b.ms || a.at - b.at;
-function board(sel, rgSel) {
+function board(sel, rgSel, mdSel) {
   app.className = '';
   const all = Array.isArray(store.board) ? store.board : [];
   const cur = LEAGUES.some(l => l.key === sel) ? sel : (LEAGUES.find(l => l.n === chosenCount) || LEAGUES[0]).key;
   const rg = REGIONS.some(r => r.k === rgSel) ? rgSel : chosenRegion;
-  const rows = all.filter(x => lgOf(x) === cur && rgOf(x) === rg).sort(boardSort);
+  const md = mdSel === 'abc' || mdSel === 'club' ? mdSel : (chosenAbc ? 'abc' : 'club');
+  const rows = all.filter(x => lgOf(x) === cur && rgOf(x) === rg && mdOf(x) === md).sort(boardSort);
   const L = lgByKey(cur);
   app.innerHTML = `<div class="home">
     <h1 style="font-size:44px">Klassement</h1>
     <div class="lgs" role="group" aria-label="Competitie">${LEAGUES.map(l => `<button type="button" class="lg${l.key === 'champions' ? ' champ' : ''}" data-k="${l.key}" aria-pressed="${l.key === cur}">${trophy(l.key, Math.round(l.h * 0.8))}<small>${l.name}</small></button>`).join('')}</div>
     <div class="rgs" role="group" aria-label="Welke clubs">${REGIONS.map(r => `<button type="button" class="rgb" data-r="${r.k}" aria-pressed="${r.k === rg}">${regIcon(r.k, 24)}<b>${r.name}</b></button>`).join('')}</div>
+    <div class="modes" role="group" aria-label="Spelvorm"><button type="button" class="rgb" data-m="club" aria-pressed="${md === 'club'}"><b>Club</b></button><button type="button" class="rgb" data-m="abc" aria-pressed="${md === 'abc'}"><b>ABC: club + land</b></button></div>
     <div class="trophyhead">${trophy(cur, Math.min(L.h + 24, 120))}<div><b>${L.name}</b><small>${rows.length ? rows.length + (rows.length === 1 ? ' score' : ' scores') : 'Nog geen scores'}</small></div></div>
     ${rows.length ? `<table class="btable"><thead><tr><th>#</th><th>Naam</th><th>Tijd</th><th>Punten</th><th></th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${fmtTime(r.ms)}</td><td>${fmt(r.pts)}</td><td><button type="button" class="mini del" data-at="${r.at}" aria-label="Verwijder">x</button></td></tr>`).join('')}
     </tbody></table>` : '<p class="lede">Hier staat nog niemand. Speel een ronde en zet jezelf erop.</p>'}
     <div><button class="btn ghost" id="bback">Terug naar start</button></div></div>`;
-  app.querySelectorAll('.lg').forEach(b => b.addEventListener('click', () => board(b.dataset.k, rg)));
-  app.querySelectorAll('.rgb').forEach(b => b.addEventListener('click', () => board(cur, b.dataset.r)));
+  app.querySelectorAll('.lg').forEach(b => b.addEventListener('click', () => board(b.dataset.k, rg, md)));
+  app.querySelectorAll('.rgb[data-r]').forEach(b => b.addEventListener('click', () => board(cur, b.dataset.r, md)));
+  app.querySelectorAll('.rgb[data-m]').forEach(b => b.addEventListener('click', () => board(cur, rg, b.dataset.m)));
   app.querySelectorAll('.del').forEach(b => b.addEventListener('click', () => {
     if (!confirm('Deze score van het klassement halen?')) return;
-    store.board = store.board.filter(x => String(x.at) !== b.dataset.at); save(); board(cur, rg);
+    store.board = store.board.filter(x => String(x.at) !== b.dataset.at); save(); board(cur, rg, md);
   }));
   document.getElementById('bback').addEventListener('click', home);
   window.scrollTo(0, 0);
