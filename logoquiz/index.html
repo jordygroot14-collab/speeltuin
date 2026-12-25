@@ -143,6 +143,10 @@ form.ans{display:flex;flex-direction:column;gap:10px}
 .trophyhead{display:flex;align-items:center;gap:14px;margin:10px 0}
 .trophyhead b{font:700 22px var(--body)}
 .trophyhead small{display:block;opacity:.8;font-size:13px}
+/* terug naar de speeltuin */
+.homerow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.homebtn{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2px solid rgba(241,238,227,.5);background:rgba(15,59,43,.6);flex:none}
+.homebtn:active{background:rgba(241,238,227,.2)}
 /* ABC-variant: club + land */
 .panel{position:relative}
 .abct{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:999px;border:2px solid rgba(241,238,227,.35);background:transparent;color:var(--chalk);cursor:pointer;font:900 17px/1 var(--display);letter-spacing:.06em}
@@ -507,7 +511,7 @@ const BASE = [
   {id:"l320", name:"Club Bolívar", alias:["Bolívar", "Bolivar"],reg:"WW",land:"Bolivia"},
   {id:"l321", name:"Moreirense", alias:["Moreirense FC"],reg:"EU",land:"Portugal"},
   {id:"l322", name:"Palermo", alias:["Palermo FC"], reg:"EU",land:"Italië"},
-  {id:"l323", name:"Union Saint-Gilloise", alias:["Union SG", "Union Saint Gilloise", "Union"], reg:"EU",land:"België"},
+  {id:"l323", name:"Union Saint-Gilloise", alias:["Union SG", "Union Saint Gilloise", "Saint-Gilloise", "Union"], reg:"EU",land:"België"},
   {id:"l324", name:"Troyes", alias:["ESTAC Troyes"],reg:"EU",land:"Frankrijk"},
   {id:"l325", name:"Trabzonspor", alias:["Trabzon"], reg:"EU",land:"Turkije"},
   {id:"l326", name:"Borussia Mönchengladbach", alias:["Borussia M'gladbach", "Mönchengladbach", "Gladbach", "Monchengladbach"],reg:"EU",land:"Duitsland"},
@@ -623,10 +627,11 @@ const BASE = [
   {id:"l436", name:"Hansa Rostock", alias:["FC Hansa Rostock","Rostock","Hansa"],reg:"EU",land:"Duitsland"},
   {id:"l437", name:"MSV Duisburg", alias:["Duisburg","MSV","Meidericher SV"],reg:"EU",land:"Duitsland"},
   {id:"l438", name:"Alemannia Aachen", alias:["Aachen","Alemannia"],reg:"EU",land:"Duitsland"},
+  {id:"l439", name:"Telstar", alias:["SC Telstar"],reg:"EU",land:"Nederland"},
 ];
 
 /* ---------- opslag ---------- */
-const DATA_REV = '2026-12-25a';   // ophogen zodra Claude wijzigingen heeft verwerkt
+const DATA_REV = '2026-12-25b';   // ophogen zodra Claude wijzigingen heeft verwerkt
 const KEY = 'logoquiz.v1';
 let store = {edits:{}, custom:[], stats:{best:null, played:0}, board:[], lastName:''};
 let storageOk = true;
@@ -672,6 +677,22 @@ function osa(a, b) {            // Levenshtein, omwisselen van twee letters telt
   return d[m][n];
 }
 function tolerance(len) { return len <= 3 ? 0 : len <= 8 ? 1 : len <= 13 ? 2 : 3; }
+// Fonetisch: zoals je het uitspreekt mag ook ("sint giloise" = Saint-Gilloise, "luhansk" = Loehansk)
+function phon(s) {
+  return s.replace(/saint|sankt/g,'sint').replace(/ph/g,'f').replace(/gh/g,'g').replace(/th/g,'t').replace(/ck/g,'k').replace(/qu/g,'kw')
+    .replace(/x/g,'ks').replace(/w/g,'v').replace(/z/g,'s').replace(/dt/g,'t')
+    .replace(/c(?=[eiy])/g,'s').replace(/c/g,'k')
+    .replace(/oe|ou/g,'u').replace(/ij|ie|y|ei/g,'i').replace(/ee/g,'e').replace(/oo/g,'o').replace(/aa/g,'a').replace(/uu/g,'u')
+    .replace(/(.)\1+/g,'$1');
+}
+function closeMatch(typed, target) {
+  const d = osa(typed, target);
+  if (d <= tolerance(target.length)) return {dist:d, phon:false};
+  const pt = phon(typed), pc = phon(target), pd = osa(pt, pc);
+  if (pd === 0) return {dist:0, phon:true};
+  if (pc.length >= 7 && pd <= tolerance(pc.length)) return {dist:Math.max(1, pd), phon:true};   // korte namen alleen bij exact dezelfde klank
+  return null;
+}
 function judgeAnswer(input, it) {
   const typed = norm(input);
   if (!typed) return {ok:false};
@@ -679,10 +700,10 @@ function judgeAnswer(input, it) {
   [it.name].concat(it.alias).filter(Boolean).forEach(c => {
     const target = norm(c);
     if (!target) return;
-    const dist = osa(typed, target);
-    if (dist <= tolerance(target.length) && (!best || dist < best.dist)) best = {dist, cand:c};
+    const m = closeMatch(typed, target);
+    if (m && (!best || m.dist < best.dist || (m.dist === best.dist && best.phon && !m.phon))) best = {dist:m.dist, cand:c, phon:m.phon};
   });
-  return best ? {ok:true, dist:best.dist, cand:best.cand} : {ok:false};
+  return best ? {ok:true, dist:best.dist, cand:best.cand, phon:best.phon} : {ok:false};
 }
 
 /* ---------- ABC: club + land van de competitie ---------- */
@@ -698,8 +719,8 @@ function judgeLand(input, it) {
   let best = null;
   cands.forEach(c => {
     const t = norm(c); if (!t) return;
-    const d = osa(typed, t);
-    if (d <= tolerance(t.length) && (!best || d < best.dist)) best = {dist:d, cand:c};
+    const mm = closeMatch(typed, t);
+    if (mm && (!best || mm.dist < best.dist)) best = {dist:mm.dist, cand:c};
   });
   return best ? {ok:true, dist:best.dist} : {ok:false};
 }
@@ -782,6 +803,7 @@ const REGIONS = [{k:'EU', name:'Europees'}, {k:'WW', name:'Wereld'}, {k:'ALL', n
 function poolFor(rg) { const ready = items().filter(x => x.name); return rg === 'ALL' ? ready : ready.filter(x => x.reg === rg); }
 
 /* ---------- start ---------- */
+const HUB_URL = 'https://jordygroot14-collab.github.io/speeltuin/', HUB_PWA = /github\.io$/.test(location.hostname);
 let chosenCount = 25, chosenRegion = 'ALL', chosenAbc = !!store.abc;
 function startRound() {
   const L = LEAGUES.find(l => l.n === chosenCount) || LEAGUES[0];
@@ -814,7 +836,8 @@ function home() {
     <button class="btn primary block" id="start" ${ready.length ? '' : 'disabled'}>Aftrap</button>
     <div class="facts"><span>${ready.length} logo's in de quiz</span>${best !== null ? `<span>Beste score: ${best}%</span>` : ''}<span>${store.stats.played} potjes gespeeld</span></div>
     ${missing ? `<div class="note">${missing} ${missing === 1 ? 'logo wacht' : "logo's wachten"} nog op een naam en ${missing === 1 ? 'doet' : 'doen'} daarom niet mee.</div>` : ''}
-    <div><button class="link" id="toboard">Klassement</button> &nbsp; <button class="link" id="toadmin">Namen en logo's beheren</button></div>
+    <div class="homerow"><div><button class="link" id="toboard">Klassement</button> &nbsp; <button class="link" id="toadmin">Namen en logo's beheren</button></div>
+      <a class="homebtn" id="tohub" href="${HUB_PWA ? '../' : HUB_URL}" ${HUB_PWA ? '' : 'target="_blank" rel="noopener"'} aria-label="Terug naar Jordy's speeltuin" title="Terug naar Jordy's speeltuin"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-6h4v6"/></svg></a></div>
   </div>`;
   app.querySelectorAll('.lg').forEach(b => b.addEventListener('click', () => { chosenCount = +b.dataset.n; home(); }));
   app.querySelectorAll('.rgb').forEach(b => b.addEventListener('click', () => { chosenRegion = b.dataset.r; home(); }));
@@ -930,7 +953,7 @@ function judge(typed, skipped) {
   if (r.ok) {
     html = `<div class="fb"><div class="big good">${pick(['Goed!','Raak.','Scherp.','Daar is-ie.','Netjes.'])}</div>
       <p class="ans-name">${esc(it.name)}</p>
-      ${r.dist > 0 ? `<p>Jij typte "${esc(typed)}", dat rekenen we gewoon goed.</p>` : ''}
+      ${(r.dist > 0 || r.phon) && norm(typed) !== norm(it.name) ? `<p>Jij typte "${esc(typed)}", dat rekenen we gewoon goed.</p>` : ''}
       ${Q.hinted ? '<p>Met hint, dus een halve punt.</p>' : ''}${landLine}</div>`;
   } else {
     html = `<div class="fb bad"><div class="big bad">${skipped ? 'Gepast.' : pick(['Helaas.','Mis.','Net niet.','Auw.'])}</div>
