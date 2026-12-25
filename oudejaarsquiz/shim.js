@@ -37,8 +37,8 @@
  window.addEventListener('DOMContentLoaded',function(){
   init().then(function(r){
    if(r.host)return;
-   var a=document.createElement('a');a.textContent='Quizmaster';a.href='#';
-   a.style.cssText='position:fixed;right:10px;bottom:6px;font:12px sans-serif;color:#fff;opacity:.28;text-decoration:none;z-index:50';
+   var a=document.createElement('a');a.textContent='\uD83D\uDC51';a.href='#';a.setAttribute('aria-label','Quizmaster');
+   a.style.cssText='position:fixed;right:0;bottom:0;width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;opacity:.35;text-decoration:none;z-index:50;-webkit-tap-highlight-color:transparent';
    a.onclick=function(e){e.preventDefault();var p=prompt('Pincode quizmaster:');if(p){try{localStorage.setItem('oq_pin',p)}catch(_){}location.reload()}};
    document.body.appendChild(a)
   }).catch(function(e){console.warn(e)})
