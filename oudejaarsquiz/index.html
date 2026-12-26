@@ -93,6 +93,32 @@ td.n{text-align:right;white-space:nowrap}
 .ovn{min-width:2.2em;text-align:right;color:var(--yellow);flex:none}
 .pausetxt{padding-top:6vh}.pausecup{font-size:clamp(70px,12vw,170px);line-height:1.1}
 .pauseimg{position:fixed;left:0;top:0;width:100vw;height:100vh;object-fit:contain;background:#14123a}
+.pd{display:inline-block;width:.75em;height:.75em;border-radius:50%;background:#7b8a82;margin-right:6px}.pd.g{background:#4be37a;box-shadow:0 0 6px #4be37a}.pd.r{background:#ff5a5a;box-shadow:0 0 6px #ff5a5a}
+.scroll{overflow-x:auto}
+.pzhead{font-family:'Cabin Sketch',cursive;font-weight:700;font-size:clamp(30px,4.4vw,62px);color:var(--yellow);text-shadow:0 0 18px rgba(247,229,138,.55)}
+.pzsub{font-size:clamp(26px,3.2vw,46px);margin:4px 0 18px}
+.pzcloud{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 22px;margin:5vh auto 0;max-width:1100px}
+.pzpill{display:inline-block;border:4px solid var(--yellow);border-radius:999px;padding:6px 30px;font-size:clamp(28px,4.2vw,64px);background:rgba(247,229,138,.1);animation:pzfloat 2.6s ease-in-out infinite;transition:all 1.4s ease-in}
+.pzpill.out{opacity:0;transform:translateY(55vh) rotate(24deg) scale(.4);animation:none}
+@keyframes pzfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.pzstage{position:relative;height:74vh;width:100%;margin-top:2vh}
+.pzblk{position:absolute;bottom:0;width:27%;border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;font-family:'Cabin Sketch',cursive;font-weight:700;font-size:clamp(44px,7vw,110px);color:rgba(33,35,38,.75);box-shadow:inset 0 6px 14px rgba(255,255,255,.35)}
+.pzblk.g{left:36.5%;height:44%;background:linear-gradient(#ffe27a,#c9971c)}.pzblk.s{left:6.5%;height:30%;background:linear-gradient(#f1f3f5,#9aa3ab)}.pzblk.b{left:66.5%;height:22%;background:linear-gradient(#e0a470,#99602d)}
+.pzn{position:absolute;transform:translateX(-50%);max-width:30%;text-align:center;font-size:clamp(24px,3.4vw,54px);line-height:1.05;transition:left .5s ease,bottom .5s ease,transform .3s}
+.pzn.slot-g{left:50%;bottom:46%}.pzn.slot-s{left:20%;bottom:32%}.pzn.slot-b{left:80%;bottom:24%}.pzn.slot-mq1{left:34%;bottom:84%}.pzn.slot-mq2{left:66%;bottom:84%}
+.pzn.q{color:var(--yellow);animation:pzpulse 1.2s ease-in-out infinite}
+@keyframes pzpulse{0%,100%{text-shadow:0 0 6px rgba(247,229,138,.4)}50%{text-shadow:0 0 22px rgba(247,229,138,.95)}}
+.pzn.drop{animation:pzdrop .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pzdrop{0%{transform:translate(-50%,-60vh) scale(.5);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+.pzn.lock2{color:#e8edf0;animation:pzlock .8s ease-out;font-size:clamp(28px,4vw,62px)}
+.pzn.win{color:#ffe27a;animation:pzlock .9s ease-out;font-size:clamp(34px,5vw,80px);text-shadow:0 0 26px rgba(255,226,122,.9)}
+@keyframes pzlock{0%{transform:translateX(-50%) scale(1.8)}100%{transform:translateX(-50%) scale(1)}}
+#pzfx{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:5}
+.pzbottle{position:fixed;bottom:-10px;font-size:clamp(90px,14vw,220px);z-index:6;animation:pzshake .25s linear infinite}
+.pzbottle.l{left:1vw;transform:rotate(38deg)}.pzbottle.r{right:1vw;transform:rotate(-38deg) scaleX(-1)}
+@keyframes pzshake{0%,100%{margin-bottom:0}50%{margin-bottom:6px}}
+.pzfinal{max-width:900px;margin:0 auto;text-align:left}
+.pzfinal td{font-size:clamp(22px,2.6vw,40px)}
 </style>
 </head>
 <body>
@@ -197,9 +223,10 @@ const ytLink=q=>q.yt?'<p><a class="btn small mint" href="'+esc(q.yt.url)+'" targ
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db=null,user=null,myId=null,isHost=false,view='team';
 const BASE_VER='v20261222c';
-const DEF={phase:'lobby',qid:null,revealed:[],showScores:false,finished:false,opened:[],joinUrl:'',pause:false,pauseAfter:null,pauseNext:null,ov:null,ovPage:0};
+const DEF={phase:'lobby',qid:null,revealed:[],showScores:false,finished:false,opened:[],joinUrl:'',pause:false,pauseAfter:null,pauseNext:null,ov:null,ovPage:0,pz:0,pzAt:0,pzRank:null};
 const PEN=60000,seenAt={};const rtOf=qid=>{const t=seenAt[qid];return t?Math.max(0,Date.now()-t):null};
 let S=Object.assign({},DEF),teams={},scores=null,live=null,answers={},marks={},myAnswers={};
+let hists={},pres={},links={},issued={},myUid=null,myHist=[];
 let newArm=false,seenReset;
 let gotState=false,lastKey=null,hostBuilt=false,resetArm=false,draft=null,armDel=null,armDef=false;
 
@@ -231,7 +258,7 @@ let rafOn=false;function schedule(){if(rafOn)return;rafOn=true;requestAnimationF
 function changed(){schedule();if(isHost)hostEffects()}
 
 /* ---------- acties ---------- */
-function openQ(qid){patchState({opened:[...new Set([...(S.opened||[]),qid])],phase:'open',qid,showScores:false,finished:false,outro:false,pause:false,pauseNext:null,ov:null,ovPage:0})}
+function openQ(qid){patchState({opened:[...new Set([...(S.opened||[]),qid])],phase:'open',qid,showScores:false,finished:false,outro:false,pause:false,pauseNext:null,ov:null,ovPage:0,pz:0})}
 function nextQ(){const cq=curQ();const cur=cq?cq.idx:-1;const n=FLAT[cur+1];
  if(cq&&n&&S.pauseAfter&&S.pauseAfter===cq.round.id&&n.round!==cq.round){patchState({pause:true,pauseNext:n.id,pauseAfter:null,phase:'lobby',qid:null,showScores:false,finished:false,outro:false,ov:null,ovPage:0});return}
  if(n)openQ(n.id);else patchState({phase:'lobby',qid:null,showScores:false,finished:true,pause:false,pauseAfter:null,pauseNext:null,ov:null,ovPage:0})}
@@ -249,6 +276,7 @@ function act(a,d){
  if(a==='pvmode'){pv.mode=d.m;render();return}
  if(a==='view'){if((d.v==='edit'||d.v==='preview')&&!isHost)return;setView(d.v);return}
  if(a==='join'){joinTeam();return}
+ if(a==='claim'){claimCode();return}
  if(a==='send'){sendAnswer();return}
  if(a==='pick'){pickOpt(d.l);return}
  if(a==='omove'){const q=ordQ();if(!q||!$('#orows'))return;const vals=orderVals(),i=+d.i,j=i+(+d.dir);if(j>=0&&j<vals.length){[vals[i],vals[j]]=[vals[j],vals[i]];orderDraft[q.id]=vals;$('#orows').innerHTML=orderRows(q,vals)}return}
@@ -268,22 +296,34 @@ function act(a,d){
   else if(a==='resume'){const nq=Q[S.pauseNext];if(nq)openQ(nq.id);else patchState({pause:false,pauseNext:null})}
   else if(a==='ov')patchState({ov:d.v||null,ovPage:0,showScores:false,outro:false})
   else if(a==='ovpage')patchState({ovPage:Math.max(0,Math.min(ovPageCount()-1,(S.ovPage||0)+Number(d.d)))})
- else if(a==='scores')patchState({showScores:!S.showScores,ov:null,ovPage:0});
- else if(a==='lobby')patchState({phase:'lobby',qid:null,showScores:false,finished:false,outro:false,pause:false,pauseNext:null,ov:null,ovPage:0});
- else if(a==='outro')patchState({outro:!S.outro,showScores:false,ov:null,ovPage:0});
+ else if(a==='scores')patchState({showScores:!S.showScores,ov:null,ovPage:0,pz:0});
+ else if(a==='lobby')patchState({phase:'lobby',qid:null,showScores:false,finished:false,outro:false,pause:false,pauseNext:null,ov:null,ovPage:0,pz:0});
+ else if(a==='outro')patchState({outro:!S.outro,showScores:false,ov:null,ovPage:0,pz:0});
  else if(a==='flip'){const fq=Q[d.q];if(!fq||!fq.pts)return;const cur=eff(d.t,d.q),step=fq.per?fq.per:(fq.type==='order'||fq.parts)?fq.pts/2:fq.pts;let nx=cur+step;if(nx>fq.pts+1e-9)nx=0;marks[d.q]=Object.assign({},marks[d.q]);marks[d.q][d.t]=nx;w('marks',()=>db.doc('quiz/marks').set({m:marks}));changed()}
  else if(a==='delteam'){w('team'+d.t,()=>db.doc('teams/'+d.t).delete());w('ans'+d.t,()=>db.doc('answers/'+d.t).delete())}
+
+ else if(a==='logteam'){logTeam=d.t;render()}
+ else if(a==='csv')downloadCsv();
+ else if(a==='linkcode'){const t=d.t;if(issued[t]&&issued[t].code)w('code'+issued[t].code,()=>db.doc('codes/'+issued[t].code).delete());
+  let code;do{code=String(1000+Math.floor(Math.random()*9000))}while(Object.values(issued).some(x=>x.code===code&&x.exp>Date.now()));
+  issued[t]={code,exp:Date.now()+10*60000,done:false};const ex=issued[t].exp;w('code'+code,()=>db.doc('codes/'+code).set({team:t,exp:ex}));changed()}
+ else if(a==='pzstart')pzStart();
+ else if(a==='pznext'){const st=pzSteps(S.pzRank);if(S.pz>0&&S.pz<st.length)patchState({pz:S.pz+1,pzAt:Date.now()})}
+ else if(a==='pzprev'){if(S.pz>1)patchState({pz:S.pz-1,pzAt:Date.now()})}
+ else if(a==='pzstop')patchState({pz:0,pzRank:null,pzAt:0})
  else if(a==='sim')simTeams();
  else if(a==='simans')simAnswers();
  else if(a==='newquiz'){if(!newArm){newArm=true;setTimeout(()=>{newArm=false;hostBuilt&&renderHost()},4000);renderHost();return}newArm=false;doNewQuiz()}
  else if(a==='reset'){if(!resetArm){resetArm=true;setTimeout(()=>{resetArm=false;hostBuilt&&renderHost()},4000);renderHost();return}resetArm=false;doReset()}
 }
-async function doNewQuiz(){await doReset();status('Teams verwijderen…');for(const id of Object.keys(teams))await w('team'+id,()=>db.doc('teams/'+id).delete());teams={};status('');changed()}
+async function doNewQuiz(){await doReset();status('Teams verwijderen…');for(const id of Object.keys(teams))await w('team'+id,()=>db.doc('teams/'+id).delete());teams={};
+ for(const id of Object.keys(links))await w('link'+id,()=>db.doc('links/'+id).delete());links={};issued={};status('');changed()}
 async function doReset(){status('Bezig met resetten…');
  for(const id of Object.keys(answers))await w('ans'+id,()=>db.doc('answers/'+id).delete());
  marks={};answers={};lastScoresJson=null;lastLiveJson=null;
  await w('marks',()=>db.doc('quiz/marks').delete());await w('scores',()=>db.doc('quiz/scores').delete());await w('live',()=>db.doc('quiz/live').delete());
- patchState({phase:'lobby',qid:null,revealed:[],opened:[],showScores:false,finished:false,outro:false,pause:false,pauseAfter:null,pauseNext:null,ov:null,ovPage:0,resetAt:Date.now()});status('');changed()}
+ for(const id of Object.keys(pres))await w('pres'+id,()=>db.doc('pres/'+id).delete());pres={};hists={};
+ patchState({phase:'lobby',qid:null,revealed:[],opened:[],showScores:false,finished:false,outro:false,pause:false,pauseAfter:null,pauseNext:null,ov:null,ovPage:0,pz:0,pzAt:0,pzRank:null,resetAt:Date.now()});status('');changed()}
 const SIM=[['sim1','De Slimme Jongens',.85],['sim2','Quizzly Bears',.7],['sim3','Kantine Kings',.6],['sim4','Pubquiz Pro\'s',.5],['sim5','Gouden Vlag',.35],['sim6','Nul Punten',.1]];
 function simTeams(){SIM.forEach(([id,name])=>w('team'+id,()=>db.doc('teams/'+id).set({name,at:Date.now(),sim:true})))}
 function simAnswers(){const q=Q[S.qid];if(!q)return;SIM.forEach(([id,,p])=>{
@@ -295,12 +335,15 @@ function simAnswers(){const q=Q[S.qid];if(!q)return;SIM.forEach(([id,,p])=>{
  w('ans'+id,()=>db.doc('answers/'+id).set({a}))});changed()}
 function joinTeam(){const inp=$('#tn');const name=(inp&&inp.value||'').trim().slice(0,24);if(!name||!myId||!db)return;
  teams[myId]={name,at:Date.now()};w('team'+myId,()=>db.doc('teams/'+myId).set({name,at:Date.now()}));lastKey=null;schedule()}
+const histAt={};
+function saveMine(copy){Object.keys(copy).forEach(k=>{const a=copy[k];if(a&&a.text&&histAt[k]!==a.at){histAt[k]=a.at;const last=[...myHist].reverse().find(x=>x.q===k);if(!last||last.t!==a.text)myHist.push({q:k,t:a.text,at:a.at})}});
+ if(myHist.length>500)myHist=myHist.slice(-500);w('myans',()=>db.doc('answers/'+myId).set({a:copy,h:myHist}))}
 function sendAnswer(){if(S.phase!=='open'||!S.qid||!myId)return;const q=curQ();if(!q)return;
  if(q.type==='order'||q.type==='sort'){const list=orderVals().map(s=>s.trim().slice(0,40));if(!list.some(Boolean))return;orderDraft[q.id]=list;myAnswers[q.id]={text:list.filter(Boolean).join(' › '),list,at:Date.now(),rt:rtOf(q.id)}}
  else{const inp=$('#ans');const text=(inp&&inp.value||'').trim().slice(0,200);if(!text)return;myAnswers[q.id]={text,at:Date.now(),rt:rtOf(q.id)}}
- const copy=Object.assign({},myAnswers);w('myans',()=>db.doc('answers/'+myId).set({a:copy}));
+ const copy=Object.assign({},myAnswers);saveMine(copy);
  const st=$('#sent');if(st)st.innerHTML='<span class="ok">Ontvangen ✓</span> <span class="muted">Je mag nog aanpassen tot de quizmaster sluit.</span>'}
-function pickOpt(l){if(S.phase!=='open'||!S.qid||!myId)return;myAnswers[S.qid]={text:l,at:Date.now(),rt:rtOf(S.qid)};const copy=Object.assign({},myAnswers);w('myans',()=>db.doc('answers/'+myId).set({a:copy}));lastKey=null;schedule()}
+function pickOpt(l){if(S.phase!=='open'||!S.qid||!myId)return;myAnswers[S.qid]={text:l,at:Date.now(),rt:rtOf(S.qid)};const copy=Object.assign({},myAnswers);saveMine(copy);lastKey=null;schedule()}
 let orderDraft={},dragRow=null,curAudio=null;
 const AUDIO={};
 function orderRows(q,L){const srt=q.type==='sort';if(srt&&!(L&&L.length===(q.items||[]).length&&L.every(Boolean)))L=q.scr||[];return (q.items||[]).map((_,i)=>'<div class="orow"><span class="grip" title="Sleep">☰</span><span class="onum">'+(i+1)+'.</span><input type="text" class="oin"'+(srt?' readonly tabindex="-1"':'')+' maxlength="40" placeholder="Plaats" autocomplete="off" value="'+esc(L[i]||'')+'"><button class="btn small ghost" data-act="omove" data-i="'+i+'" data-dir="-1">↑</button><button class="btn small ghost" data-act="omove" data-i="'+i+'" data-dir="1">↓</button></div>').join('')}
@@ -352,6 +395,125 @@ function pauseCard(){
    h+='<div><button class="btn small ghost" data-act="ovpage" data-d="-1"'+(pg?'':' disabled')+'>◀ Vorige pagina</button><button class="btn small ghost" data-act="ovpage" data-d="1"'+(pg<ovPageCount()-1?'':' disabled')+'>Volgende pagina ▶</button> <span class="muted">pagina '+(pg+1)+' van '+ovPageCount()+'</span></div>'}}
  return h+'</div>'}
 
+/* ---------- aanwezigheid (groen/rood) ---------- */
+let presAway=[],presLast=Date.now(),presLastQ=null,presWrote=0,presHidAt=null,presBusy=false;
+function presWrite(vis){if(isHost||!db||!myId||!teams[myId]||presBusy)return;presBusy=true;setTimeout(()=>{presBusy=false},15000);presWrote=Date.now();
+ try{db.doc('pres/'+myId).set({at:Date.now(),vis:!!vis,away:presAway.slice(-40)}).then(()=>{presBusy=false},()=>{presBusy=false})}catch(e){presBusy=false}}
+function presTick(){if(isHost||!db||!myId||!teams[myId]||document.hidden)return;const n=Date.now();let force=false;
+ if(n-presLast>25000){presAway.push({s:presLast,e:n,q:presLastQ});force=true}
+ presLast=n;presLastQ=S.qid||null;if(force||n-presWrote>20000){presBusy=false;presWrite(true)}}
+function presVis(){if(isHost||!db||!myId||!teams[myId])return;const n=Date.now();
+ if(document.hidden){presHidAt=n;presBusy=false;presWrite(false)}
+ else{if(presHidAt&&n-presHidAt>=5000)presAway.push({s:presHidAt,e:n,q:presLastQ});presHidAt=null;presLast=n;presBusy=false;presWrite(true)}}
+function presState(id){const p=pres[id];if(!p)return 'n';return (p.vis&&Date.now()-p.at<50000)?'g':'r'}
+function awayList(id){const p=pres[id];return ((p&&p.away)||[]).filter(x=>x.e-x.s>=5000)}
+const fmtDur=ms=>{const s=Math.round(ms/1000);return s>=60?Math.floor(s/60)+'m'+String(s%60).padStart(2,'0')+'s':s+'s'};
+function paintPres(){if(!isHost)return;
+ document.querySelectorAll('[data-pid]').forEach(el=>{const id=el.dataset.pid,st=presState(id);el.className='pd'+(st==='g'?' g':st==='r'?' r':'');
+  const al=awayList(id);el.title=st==='g'?'Actief':st==='r'?'Scherm verlaten of verbinding weg':'Nog niet gezien'});
+ document.querySelectorAll('[data-pinfo]').forEach(el=>{const id=el.dataset.pinfo,al=awayList(id);el.textContent=al.length?'weg: '+al.length+'× ('+fmtDur(al.reduce((a,x)=>a+(x.e-x.s),0))+')':''});
+ document.querySelectorAll('[data-pcode]').forEach(el=>{const is=issued[el.dataset.pcode];el.textContent=!is?'':is.done?' ✓ gekoppeld':is.exp>Date.now()?' code '+is.code:''})}
+async function claimCode(){const el=$('#lc'),m=$('#lcmsg');const code=((el&&el.value)||'').replace(/\D/g,'');if(code.length!==4){if(m)m.textContent='Vul de 4 cijfers van de quizmaster in.';return}
+ try{const d=await db.doc('codes/'+code).get();const c=d.exists?d.data():null;if(!c||!c.team||c.exp<Date.now()){if(m)m.textContent='Deze code klopt niet of is verlopen. Vraag een nieuwe.';return}
+  await db.doc('links/'+myUid).set({team:c.team,code});if(m)m.textContent='Gekoppeld! Even laden…';setTimeout(()=>location.reload(),700)}
+ catch(e){if(m)m.textContent='Koppelen lukt niet ('+((e&&e.code)||'fout')+'). Probeer het opnieuw.'}}
+
+/* ---------- antwoorden-log ---------- */
+let logTeam=null;
+const hhmmss=ts=>ts?new Date(ts).toLocaleTimeString('nl-NL'):'';
+const byNm=(a,b)=>String(a.name).localeCompare(String(b.name),'nl');
+function teamIdsSorted(){return Object.keys(teams).sort((x,y)=>byNm(teams[x],teams[y]))}
+const rtTxt=a=>a&&typeof a.rt==='number'?(a.rt/1000).toFixed(1).replace('.',','):'';
+function logRowsFor(id){const out=[];FLAT.forEach(q=>{if((S.opened||[]).indexOf(q.id)<0)return;
+ const a=answers[id]&&answers[id][q.id];const hs=(hists[id]||[]).filter(x=>x.q===q.id);const prev=hs.length>1?hs.slice(0,-1):[];
+ out.push({q,a,prev,pts:eff(id,q.id),man:!!(marks[q.id]&&marks[q.id][id]!==undefined)})});return out}
+function qLabel(q){return 'R'+q.round.id.slice(1)+'.'+q.nr}
+function renderLog(){
+ const ids=teamIdsSorted();if(!logTeam||!teams[logTeam])logTeam=ids[0]||null;const sc=computeScores(true);
+ let h='<div class="wrap wide">'+nav()+'<div class="card yellow"><h2>Antwoorden-log</h2><p class="muted">Per team wat er is ingevuld, hoe snel, en of het punten oplevert. Klik op het puntenvakje om te corrigeren. Alles verdwijnt bij "Reset antwoorden & scores", dus download eerst de CSV als je een backup wilt.</p>'+
+  ids.map(id=>'<button class="btn small '+(id===logTeam?'yellow':'ghost')+'" data-act="logteam" data-t="'+id+'"><i class="pd'+({g:' g',r:' r',n:''}[presState(id)])+'"></i>'+esc(teams[id].name)+'</button>').join(' ')+
+  ' <button class="btn small mint" data-act="csv">⬇ Download alles (CSV)</button></div>';
+ if(!logTeam)h+='<p class="muted">Nog geen teams.</p>';
+ else{const id=logTeam,t=sc.teams[id]||{total:0},rows=logRowsFor(id),al=awayList(id);
+  h+='<div class="card pink"><h2>'+esc(teams[id].name)+' <span class="muted">· '+nl(t.total||0)+' punten</span></h2>'+
+   (rows.length?'<div class="scroll"><table><tr><th>Vraag</th><th></th><th>Goed antwoord</th><th>Hun antwoord</th><th>Tijd</th><th>Punten</th><th>Eerdere antwoorden</th></tr>'+rows.map(r=>{const q=r.q,m=r.pts;
+    return '<tr><td>'+qLabel(q)+'</td><td title="'+esc(q.text)+'">'+esc(String(q.text).slice(0,46))+(String(q.text).length>46?'…':'')+'</td><td class="ok">'+esc(ovAns(q))+'</td><td>'+(r.a&&r.a.text?esc(r.a.text):'<span class="muted">–</span>')+'</td><td class="n">'+rtTxt(r.a)+'</td>'+
+     '<td class="n"><button class="chip '+(q.pts===0?'':m>=q.pts?'g':m>0?'p':'x')+'" data-act="flip" data-q="'+q.id+'" data-t="'+id+'">'+(q.pts===0?'–':(q.pts>1||q.parts)?nl(m):(m?'✓':'✗'))+'</button>'+(r.man?' <span class="muted" title="handmatig aangepast">✎</span>':'')+'</td>'+
+     '<td class="muted">'+r.prev.map(x=>hhmmss(x.at)+' '+esc(x.t)).join('<br>')+'</td></tr>'}).join('')+'</table></div>':'<p class="muted">Nog geen vragen gespeeld.</p>')+
+   '<h3>Aanwezigheid</h3>'+(al.length?'<table><tr><th>Weg vanaf</th><th>Duur</th><th>Bij vraag</th></tr>'+al.map(x=>'<tr><td>'+hhmmss(x.s)+'</td><td>'+fmtDur(x.e-x.s)+'</td><td>'+(x.q&&Q[x.q]?qLabel(Q[x.q]):'–')+'</td></tr>').join('')+'</table>':'<p class="muted">Geen weg-momenten van 5 seconden of langer vastgelegd.</p>')+'</div>'}
+ $('#app').innerHTML=h+'</div>'}
+function csvAll(){const L=[['Team','Vraag','Vraagtekst','Goed antwoord','Antwoord','Reactietijd (s)','Punten','Max punten','Handmatig aangepast','Tijdstip antwoord','Eerdere antwoorden']];
+ teamIdsSorted().forEach(id=>logRowsFor(id).forEach(r=>L.push([teams[id].name,qLabel(r.q),r.q.text,ovAns(r.q),r.a&&r.a.text||'',rtTxt(r.a),String(r.pts).replace('.',','),String(r.q.pts).replace('.',','),r.man?'ja':'',r.a?hhmmss(r.a.at):'',r.prev.map(x=>hhmmss(x.at)+' '+x.t).join(' | ')])));
+ L.push([]);L.push(['Team','Weg vanaf','Weg tot','Duur (s)','Bij vraag']);
+ teamIdsSorted().forEach(id=>awayList(id).forEach(x=>L.push([teams[id].name,hhmmss(x.s),hhmmss(x.e),Math.round((x.e-x.s)/1000),x.q&&Q[x.q]?qLabel(Q[x.q]):''])));
+ const qq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';return '\ufeff'+L.map(r=>r.map(qq).join(';')).join('\r\n')}
+function downloadCsv(){const b=new Blob([csvAll()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='oudejaarsquiz-antwoorden.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ---------- prijsuitreiking ---------- */
+let pzKey=null,pzTimers=[],fx=null;
+const PZL={cands:'Kandidaten tonen',cut:'Teams buiten de top 3 laten verdwijnen',third:'Nummer 3 bekendmaken',show:'Winnaar bekendmaken (showtje)',final:'Volledige eindstand'};
+function pzTop(R){return Math.min(3,R.length)}
+function pzCands(R){if(!R.length)return [];const p=R[pzTop(R)-1].total;return R.filter(t=>t.total>=p)}
+function pzSteps(R){if(!R||!R.length)return [];const top=pzTop(R),st=['cands'];if(pzCands(R).length>top)st.push('cut');if(top===3)st.push('third');st.push('show','final');return st}
+function pzStart(){const sc=computeScores(true);const R=ranking(sc).map(t=>{const a=avgT(t);return {id:t.id,name:t.name,total:t.total,avg:isFinite(a)?Math.round(a):null}});if(!R.length)return;
+ patchState({pz:1,pzAt:Date.now(),pzRank:R,showScores:false,ov:null,ovPage:0,outro:false,pause:false,pauseNext:null,phase:'lobby',qid:null,finished:true})}
+function renderPrize(){
+ const on=S.pz>0&&S.pzRank,R=on?S.pzRank:ranking(computeScores(true)).map(t=>{const a=avgT(t);return {id:t.id,name:t.name,total:t.total,avg:isFinite(a)?Math.round(a):null}});
+ let h='<div class="wrap wide">'+nav()+'<div class="card yellow"><h2>🏆 Prijsuitreiking</h2>';
+ if(!on){h+='<p class="muted">Jij bepaalt het tempo: elke klik is een stap op de beamer. De stand wordt vastgelegd op het moment dat je start. Deze lijst zie alleen jij.</p><button class="btn" data-act="pzstart"'+(R.length?'':' disabled')+'>Start prijsuitreiking</button>'}
+ else{const st=pzSteps(R),nx=st[S.pz];
+  h+='<p>Stap <b>'+S.pz+' van '+st.length+'</b>: '+esc(PZL[st[S.pz-1]])+'</p><div>'+
+   '<button class="btn ghost small" data-act="pzprev"'+(S.pz>1?'':' disabled')+'>◀ Vorige stap</button>'+
+   '<button class="btn" data-act="pznext"'+(nx?'':' disabled')+'>'+(nx?'Volgende: '+esc(PZL[nx])+' →':'Dit was de laatste stap')+'</button>'+
+   '<button class="btn peach small" data-act="pzstop">Stop prijsuitreiking</button></div>'+
+   '<p class="muted">Stappen: '+st.map((k,i)=>(i+1===S.pz?'<b style="color:var(--yellow)">':'<span>')+(i+1)+'. '+esc(PZL[k])+(i+1===S.pz?'</b>':'</span>')).join(' · ')+'</p>'}
+ h+='</div><div class="card pink"><h2>Uitslag (alleen voor jou)</h2>'+(R.length?'<table>'+R.map((t,i)=>'<tr><td class="n">'+(i+1)+'.</td><td>'+esc(t.name)+'</td><td class="n">'+nl(t.total)+' pnt</td><td class="n muted">'+(t.avg!=null?'⏱ '+(t.avg/1000).toFixed(1).replace('.',',')+' s':'')+'</td></tr>').join('')+'</table>':'<p class="muted">Nog geen teams.</p>')+'</div></div>';
+ $('#app').innerHTML=h}
+function pzScene(inner){return '<div class="pzstage"><div class="pzblk s"><b>2</b></div><div class="pzblk g"><b>1</b></div><div class="pzblk b"><b>3</b></div>'+inner+'</div>'}
+function pzBeamHtml(k){const R=S.pzRank,top=R.slice(0,3),head='<div class="pzhead" id="pzhead">🏆 PRIJSUITREIKING 🏆</div>';
+ if(k==='cands'||k==='cut'){const inTop=new Set(top.map(t=>t.id));
+  return head+'<h2 class="pzsub">'+(k==='cut'?'Gelijk op punten: de reactietijd beslist…':'Deze teams strijden om het podium')+'</h2><div class="pzcloud">'+pzCands(R).slice().sort(byNm).map((t,i)=>'<span class="pzpill'+(inTop.has(t.id)?'':' xx')+'" style="animation-delay:'+(i*.3)+'s">'+esc(t.name)+'</span>').join('')+'</div>'}
+ if(k==='third'){const mq=top.slice(0,2).sort(byNm);
+  return head+pzScene('<div class="pzn slot-b drop">🥉 '+esc(top[2].name)+'</div>'+mq.map((t,i)=>'<div class="pzn q slot-mq'+(i+1)+'">'+esc(t.name)+'</div>').join(''))}
+ if(k==='show'){const mq=top.slice(0,2).sort(byNm);
+  return head+pzScene((top[2]?'<div class="pzn slot-b">🥉 '+esc(top[2].name)+'</div>':'')+'<div class="pzn q slot-mq1" id="pzA"></div>'+(top[1]?'<div class="pzn q slot-mq2" id="pzB"></div>':''))}
+ return '<h1>🏆 Eindstand 🏆</h1><div class="pzfinal"><table>'+R.map((t,i)=>'<tr><td class="n">'+(i<3?['🥇','🥈','🥉'][i]:(i+1)+'.')+'</td><td>'+esc(t.name)+'</td><td class="n">'+nl(t.total)+' '+(t.total===1?'punt':'punten')+'</td></tr>').join('')+'</table></div>'}
+function pzLater(ms,fn){pzTimers.push(setTimeout(fn,Math.max(0,ms)))}
+function pzClear(){pzTimers.forEach(clearTimeout);pzTimers=[];fx=null}
+function pzAfter(k){const R=S.pzRank,age=Date.now()-(S.pzAt||0);
+ if(k==='cut'){document.querySelectorAll('.pzpill.xx').forEach((el,i)=>pzLater(900+i*350-age,()=>el.classList.add('out')))}
+ if(k==='final'){fxInit();fx.conf=performance.now()+6000}
+ if(k!=='show')return;
+ const top=R.slice(0,3),A=$('#pzA'),B=$('#pzB');if(!A)return;
+ const nmA=top[0].name,nmB=top[1]?top[1].name:'';
+ const slot=(el,sl)=>{el.className='pzn '+sl+(el.dataset.x?' '+el.dataset.x:'')};
+ const rA=top[1]?[top[0],top[1]].sort(byNm)[0]===top[0]:true;
+ A.textContent=rA?nmA:nmB;if(B)B.textContent=rA?nmB:nmA;
+ // A = element met #1, B = element met #2
+ const e1=rA?A:B,e2=rA?B:A;e1.dataset.id='1';if(e2)e2.dataset.id='2';
+ const I=[260,260,260,260,300,300,340,380,430,490,560,640,760,900,1100];
+ const ev=[];ev.push([100,()=>{if(e2){slot(e1,'slot-s');slot(e2,'slot-g')}else slot(e1,'slot-g')}]);
+ let t=1400,oneGold=false;
+ if(e2){I.forEach(iv=>{const T=t;ev.push([T,()=>{oneGold=!oneGold;e1.style.transitionDuration=e2.style.transitionDuration=Math.round(iv*.85)+'ms';slot(e1,oneGold?'slot-g':'slot-s');slot(e2,oneGold?'slot-s':'slot-g')}]);t+=iv})}
+ const tEnd=t;
+ if(e2)ev.push([tEnd+900,()=>{e2.dataset.x='lock2';e2.textContent='🥈 '+nmB;slot(e2,'slot-s');fxInit();const r=e2.getBoundingClientRect();fxBurst(r.left+r.width/2,r.top+r.height/2,['#f1f3f5','#c9d1d8','#ffffff'],70)}]);
+ ev.push([tEnd+(e2?3700:900),()=>{e1.dataset.x='win';e1.textContent='👑 '+nmA;slot(e1,'slot-g');const hd=$('#pzhead');if(hd)hd.textContent='🎉 DE WINNAAR! 🎉';
+  const root=$('#pzroot');if(root&&!root.querySelector('.pzbottle'))root.insertAdjacentHTML('beforeend','<div class="pzbottle l">🍾</div><div class="pzbottle r">🍾</div>');
+  fxInit();fx.spray=performance.now()+9000;fx.conf=performance.now()+30000;fxKick()}]);
+ ev.sort((a,b)=>a[0]-b[0]).forEach(([T,fn])=>{if(T<=age)fn();else pzLater(T-age,fn)})}
+function fxInit(){const c=$('#pzfx');if(!c)return null;if(fx&&fx.c===c)return fx;c.width=innerWidth;c.height=innerHeight;fx={c,x:c.getContext('2d'),p:[],spray:0,conf:0,raf:0,last:performance.now()};fxKick();return fx}
+function fxKick(){if(fx&&!fx.raf){fx.last=performance.now();fx.raf=requestAnimationFrame(fxLoop)}}
+function fxBurst(px,py,cols,n){if(!fx)return;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*420;fx.p.push({k:'c',x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,g:520,w:5+Math.random()*7,h:3+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*14,life:1.6+Math.random(),age:0,col:cols[i%cols.length]})}fxKick()}
+function fxLoop(t){if(!fx||!document.body.contains(fx.c)){fx=null;return}
+ const dt=Math.min(.05,(t-fx.last)/1000);fx.last=t;const W=fx.c.width,H=fx.c.height,x=fx.x;x.clearRect(0,0,W,H);const now=performance.now();
+ if(now<fx.spray&&fx.p.length<1400){for(let i=0;i<16;i++){const left=i%2===0,th=(8+Math.random()*32)*Math.PI/180,v=H*(1.0+Math.random()*.7);
+   fx.p.push({k:'d',x:left?W*.075:W*.925,y:H*.9,vx:(left?1:-1)*Math.sin(th)*v,vy:-Math.cos(th)*v,g:H*1.25,r:2+Math.random()*4.5,life:2.2+Math.random()*.8,age:0,col:['#ffe27a','#fff6c8','#ffd24a','#ffffff'][i%4]})}}
+ if(now<fx.conf){const rate=now<fx.spray?5:2;for(let i=0;i<rate;i++)fx.p.push({k:'c',x:Math.random()*W,y:-10,vx:(Math.random()-.5)*90,vy:90+Math.random()*180,g:30,w:6+Math.random()*8,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*10,life:6+Math.random()*3,age:0,col:['#fcc4e2','#9be8d8','#f5a98b','#f7e58a','#ffffff','#ffd24a'][Math.floor(Math.random()*6)]})}
+ fx.p=fx.p.filter(q=>{q.age+=dt;if(q.age>q.life||q.y>H+40)return false;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const al=Math.min(1,(q.life-q.age)*1.5);x.globalAlpha=al;x.fillStyle=q.col;
+  if(q.k==='d'){x.beginPath();x.arc(q.x,q.y,q.r,0,6.3);x.fill()}else{q.r+=q.vr*dt;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.scale(1,Math.abs(Math.cos(q.r*1.3))+.2);x.fillRect(-q.w/2,-q.h/2,q.w,q.h);x.restore()}return true});
+ x.globalAlpha=1;
+ if(fx.p.length||now<fx.spray||now<fx.conf)fx.raf=requestAnimationFrame(fxLoop);else fx.raf=0}
+
 /* ---------- views ---------- */
 function setView(v){view=v;lastKey=null;hostBuilt=false;if(v!=='edit')draft=null;try{location.hash=(v==='beamer'||v==='team'?v:'')}catch(e){}render()}
 function pickView(){const h=(location.hash||'').replace('#','');view=h==='beamer'?'beamer':h==='team'?'team':(isHost?'host':'team');lastKey=null;hostBuilt=false}
@@ -359,21 +521,25 @@ function roundLabel(q){return 'Ronde '+q.round.id.slice(1)+' · '+q.round.title}
 function board(sc,meId,limit){const r=ranking(sc).slice(0,limit||99);if(!r.length)return '<p class="muted">Nog geen teams.</p>';
  return '<table>'+r.map((t,i)=>'<tr'+(t.id===meId?' style="color:var(--yellow)"':'')+'><td class="n">'+(i+1)+'.</td><td>'+esc(t.name)+(t.id===meId?' (jullie)':'')+'</td><td class="n">'+nl(t.total)+' '+(t.total===1?'punt':'punten')+'</td><td class="n muted">'+(t.tn?'⏱ '+(Math.round(t.time/t.tn/100)/10).toFixed(1).replace('.',',')+' s':'')+'</td></tr>').join('')+'</table>'}
 function nav(){return '<div class="nav"><h1>Oudejaarsquiz</h1><div>'+
- [['host','Quizmaster'],['preview','Voorbeeld'],['edit','Vragen bewerken'],['beamer','Beamer'],['team','Speel mee (test)']].map(([v,l])=>'<button class="btn small ghost'+(view===v?' on':'')+'" data-act="view" data-v="'+v+'">'+l+'</button>').join('')+'</div></div>'}
+ [['host','Quizmaster'],['preview','Voorbeeld'],['edit','Vragen bewerken'],['log','Antwoorden-log'],['prize','Prijsuitreiking'],['beamer','Beamer'],['team','Speel mee (test)']].map(([v,l])=>'<button class="btn small ghost'+(view===v?' on':'')+'" data-act="view" data-v="'+v+'">'+l+'</button>').join('')+'</div></div>'}
 
 function render(){
  if(!db){$('#app').innerHTML='<div class="wrap"><h1>Oudejaarsquiz</h1><div class="card peach"><p>Geen verbinding met de quiz. Log in bij Claude en open de link opnieuw.</p></div></div>';return}
- if(view==='preview'&&isHost)renderPreview();else if(view==='edit'&&isHost)renderEdit();else if(view==='host'&&isHost)renderHost();else if(view==='beamer')renderBeamer();else renderTeam()}
+ if(view==='preview'&&isHost)renderPreview();else if(view==='edit'&&isHost)renderEdit();else if(view==='host'&&isHost)renderHost();else if(view==='log'&&isHost)renderLog();else if(view==='prize'&&isHost)renderPrize();else if(view==='beamer')renderBeamer();else renderTeam();
+ if(view==='host'&&isHost)paintPres()}
 
 function renderTeam(){
  const me=teams[myId],q=curQ();
- const key=[me&&me.name,S.phase,S.qid,S.showScores,scores&&scores.at,myId,isHost,S.pause].join('|');
+ const key=[me&&me.name,S.phase,S.qid,S.showScores,scores&&scores.at,myId,isHost,S.pause,S.pz].join('|');
  if(key===lastKey)return;lastKey=key;
  let h='<div class="wrap">'+(isHost?nav():'<h1>Oudejaarsquiz</h1>');
- if(!me){h+='<div class="card pink"><h2>Doe mee!</h2><p>Kies een teamnaam (1 telefoon per team).</p><input type="text" id="tn" maxlength="24" placeholder="Teamnaam" autocomplete="off"><button class="btn" data-act="join">Doe mee</button></div>'}
+ if(!me){h+='<div class="card pink"><h2>Doe mee!</h2><p>Kies een teamnaam (1 telefoon per team).</p><input type="text" id="tn" maxlength="24" placeholder="Teamnaam" autocomplete="off"><button class="btn" data-act="join">Doe mee</button></div>'+
+  '<div class="card"><h3>Verbinding kwijt of nieuwe telefoon?</h3><p class="muted">Zat je al in een team? Vraag de quizmaster om een koppelcode (4 cijfers).</p><input type="text" id="lc" inputmode="numeric" maxlength="4" placeholder="Code" autocomplete="off" style="max-width:160px"><button class="btn mint small" data-act="claim">Koppel</button><div id="lcmsg" class="muted" style="min-height:28px"></div></div>'}
  else{
   h+='<p>Team: <span class="pill">'+esc(me.name)+'</span></p>';
   if(S.outro&&IMGS.outro){h+='<img src="'+IMGS.outro+'" style="width:100%;border-radius:12px;display:block">'}
+  else if(S.pz>0&&S.pzRank){const ix=S.pzRank.findIndex(t=>t.id===myId);const stp=pzSteps(S.pzRank)[S.pz-1];
+   h+='<div class="card yellow"><h2>🏆 Prijsuitreiking</h2>'+(stp==='final'&&ix>=0?'<p class="big">Jullie eindigden op plek <b>'+(ix+1)+'</b> van '+S.pzRank.length+' met '+nl(S.pzRank[ix].total)+' '+(S.pzRank[ix].total===1?'punt':'punten')+'. Goed gespeeld!</p>':'<p>Kijk naar het grote scherm, de spanning loopt op…</p>')+'</div>'}
   else if(S.pause&&(!q||S.phase==='lobby')){h+='<div class="card peach"><h2>☕ Pauze</h2><p>Even bijtanken, we gaan zo verder.</p><p class="muted">Houd dit scherm open.</p></div>'}
   else if(S.finished&&(!q||S.phase==='lobby')){h+='<div class="card mint"><h2>Wacht even…</h2><p>De punten worden geteld…</p><p>De winnaar maken we zo bekend!</p></div>'}
   else if(!q||S.phase==='lobby'){h+='<div class="card mint"><h2>Wacht even…</h2><p>De quiz begint zo. Houd dit scherm open.</p><p class="muted">'+Object.keys(teams).length+' teams doen mee.</p></div>'}
@@ -397,6 +563,7 @@ function renderTeam(){
   }
  $('#app').innerHTML=h+'</div>';
  const tn=$('#tn');if(tn)tn.addEventListener('keydown',e=>{if(e.key==='Enter')joinTeam()});
+ const lc=$('#lc');if(lc)lc.addEventListener('keydown',e=>{if(e.key==='Enter')claimCode()});
  const an=$('#ans');if(an)an.addEventListener('keydown',e=>{if(e.key==='Enter')sendAnswer()})}
 
 let qrFor='';
@@ -417,6 +584,10 @@ function beamQ(q,phase,n,of){let h='';
    h+=(q.note&&q.media!=='audio'&&!(q.type==='sort'&&q.revList)?'<p class="muted">'+esc(q.note)+'</p>':'')}
  return h}
 function renderBeamer(){
+ if(S.pz>0&&S.pzRank){const key=['pz',S.pz,S.pzAt].join('|');if(key===pzKey&&$('#pzroot'))return;pzKey=key;pzClear();
+  $('#app').innerHTML='<div class="beam" id="pzroot">'+pzBeamHtml(pzSteps(S.pzRank)[S.pz-1])+'</div><canvas id="pzfx"></canvas>'+(isHost?'<div style="position:fixed;right:8px;top:6px;z-index:6"><button class="btn small ghost" data-act="view" data-v="prize">Terug</button></div>':'');
+  pzAfter(pzSteps(S.pzRank)[S.pz-1]);return}
+ pzKey=null;pzClear();
  const q=curQ();
  let h='<div class="beam">';
  if(S.outro&&IMGS.outro)h+='<img src="'+IMGS.outro+'" style="position:fixed;left:0;top:0;width:100vw;height:100vh;object-fit:contain;background:#14123a">';
@@ -490,7 +661,7 @@ function renderHost(){
  $('#h-ans').innerHTML=a+'</div>';
  const sc=computeScores(true);
  $('#h-score').innerHTML='<div class="card yellow"><h2>Tussenstand (live)</h2><p class="muted">Totaal aantal punten per team (getoonde vragen plus de vraag die nu loopt), live bijgewerkt. ⏱ = gemiddelde reactietijd per vraag; bij gelijke stand wint het snelste team.</p>'+board(sc,null,50)+'</div>';
- $('#h-teams').innerHTML='<div class="card"><h2>Teams ('+Object.keys(teams).length+')</h2><div class="tags">'+Object.entries(teams).map(([id,t])=>'<span>'+esc(t.name)+' <a href="javascript:void 0" data-act="delteam" data-t="'+id+'" style="color:var(--peach);text-decoration:none" title="verwijder">✕</a></span>').join('')+'</div>'+
+ $('#h-teams').innerHTML='<div class="card"><h2>Teams ('+Object.keys(teams).length+')</h2><div class="tags">'+Object.entries(teams).map(([id,t])=>'<span><i class="pd" data-pid="'+id+'"></i>'+esc(t.name)+' <small class="muted" data-pinfo="'+id+'"></small> <a href="javascript:void 0" data-act="linkcode" data-t="'+id+'" style="text-decoration:none" title="Koppelcode voor nieuwe telefoon">🔗</a><b data-pcode="'+id+'" style="color:var(--yellow)"></b> <a href="javascript:void 0" data-act="delteam" data-t="'+id+'" style="color:var(--peach);text-decoration:none" title="verwijder">✕</a></span>').join('')+'</div>'+
   '<button class="btn small mint" data-act="sim">+ 6 testteams</button><button class="btn small mint" data-act="simans"'+(q&&ph==='open'?'':' disabled')+'>Testteams laten antwoorden</button>'+
   '<button class="btn small peach" data-act="reset">'+(resetArm?'Zeker? Klik nogmaals':'Reset antwoorden & scores')+'</button> <button class="btn small peach" data-act="newquiz">'+(newArm?'Zeker? Alle teams én scores weg':'Nieuwe quiz (alles leeg, ook teams)')+'</button></div>';
  $('#h-list').innerHTML='<div class="card"><h2>Alle vragen</h2>'+ROUNDS.map(r=>'<h3>Ronde '+r.id.slice(1)+' · '+esc(r.title)+(r.sub?' <span class="muted" style="text-transform:none;font-family:inherit">— '+esc(r.sub)+'</span>':'')+'</h3>'+(r.questions.length?r.questions.map(x=>'<button class="btn small'+(S.qid===x.id?' yellow':(S.revealed||[]).indexOf(x.id)>=0?' ghost':'')+'" data-act="open" data-q="'+x.id+'">'+x.nr+((S.revealed||[]).indexOf(x.id)>=0?' ✓':'')+'</button>').join(''):'<p class="muted">Vragen volgen.</p>')).join('')+'</div>'}
@@ -526,19 +697,26 @@ function renderEdit(){
  if(!db){render();return}
  try{isHost=!!(user&&(user.isOwner()||user.canEdit()));myId=user?await user.id():null}catch(e){}
  if(!myId)myId=null;
+ myUid=myId;if(myId&&!isHost){try{const l=await db.doc('links/'+myId).get();if(l.exists&&l.data()&&l.data().team)myId=l.data().team}catch(e){}}
  if(isHost){const sc=document.createElement('script');sc.src='audio.js';sc.onload=()=>Object.assign(AUDIO,window.__AUDIO||{});document.head.appendChild(sc)}
  pickView();window.addEventListener('hashchange',()=>{pickView();render()});
  const t=setTimeout(()=>{if(!gotState)status('De quiz-data is nog niet bereikbaar…')},10000);
  const sub=(ref,fn)=>{try{ref.onSnapshot(fn,e=>status('Verbinding verbroken ('+((e&&e.code)||'?')+')'))}catch(e){console.warn(e)}};
- sub(db.doc('quiz/state'),s=>{gotState=true;clearTimeout(t);status('');S=Object.assign({},DEF,s.exists?s.data():{});if(!S.revealed)S.revealed=[];if(S.phase==='open'&&S.qid&&seenAt[S.qid]===undefined)seenAt[S.qid]=Date.now();{const rs=S.resetAt||0;if(seenReset!==undefined&&rs!==seenReset){myAnswers={};orderDraft={};lastKey=null}seenReset=rs}if(isHost&&window.__JOIN&&S.joinUrl!==window.__JOIN)patchState({joinUrl:window.__JOIN});changed()});
+ sub(db.doc('quiz/state'),s=>{gotState=true;clearTimeout(t);status('');S=Object.assign({},DEF,s.exists?s.data():{});if(!S.revealed)S.revealed=[];if(S.phase==='open'&&S.qid&&seenAt[S.qid]===undefined)seenAt[S.qid]=Date.now();{const rs=S.resetAt||0;if(seenReset!==undefined&&rs!==seenReset){myAnswers={};orderDraft={};myHist=[];presAway=[];lastKey=null}seenReset=rs}if(isHost&&window.__JOIN&&S.joinUrl!==window.__JOIN)patchState({joinUrl:window.__JOIN});changed()});
  sub(db.collection('teams'),q=>{teams={};q.docs.forEach(d=>{teams[d.id]=d.data()});changed()});
  sub(db.doc('quiz/content'),s=>{const d=s.exists?s.data():null;build(d&&d.rounds&&d.baseVer===BASE_VER?mergeBase(unpackTerms(d.rounds)):BASE);lastKey=null;if(view==='host')hostBuilt=false;changed()});
  sub(db.doc('quiz/scores'),s=>{scores=s.exists?s.data():null;changed()});
  sub(db.doc('quiz/live'),s=>{live=s.exists?s.data():null;changed()});
  if(isHost){
-  sub(db.collection('answers'),q=>{answers={};q.docs.forEach(d=>{answers[d.id]=(d.data()||{}).a||{}});changed()});
-  sub(db.doc('quiz/marks'),s=>{marks=s.exists?((s.data()||{}).m||{}):{};changed()})}
- if(myId){try{const d=await db.doc('answers/'+myId).get();if(d.exists){myAnswers=(d.data()||{}).a||{};lastKey=null;schedule()}}catch(e){}}
+  sub(db.collection('answers'),q=>{answers={};q.docs.forEach(d=>{answers[d.id]=(d.data()||{}).a||{};hists[d.id]=(d.data()||{}).h||[]});changed()});
+  sub(db.doc('quiz/marks'),s=>{marks=s.exists?((s.data()||{}).m||{}):{};changed()});
+  sub(db.collection('pres'),q=>{pres={};q.docs.forEach(d=>{pres[d.id]=d.data()||{}});paintPres()});
+  sub(db.collection('links'),q=>{links={};q.docs.forEach(d=>{links[d.id]=d.data()||{}});
+   Object.values(links).forEach(l=>{const is=issued[l.team];if(is&&is.code===l.code&&!is.done){is.done=true;w('code'+l.code,()=>db.doc('codes/'+l.code).delete())}});changed()});
+  setInterval(paintPres,5000)}
+ else{setInterval(presTick,4000);document.addEventListener('visibilitychange',presVis)}
+ if(myId){try{const d=await db.doc('answers/'+myId).get();if(d.exists){myAnswers=(d.data()||{}).a||{};myHist=(d.data()||{}).h||[];lastKey=null;schedule()}}catch(e){}
+  try{const pd=await db.doc('pres/'+myId).get();if(pd.exists)presAway=(pd.data()||{}).away||[]}catch(e){}}
 })();
 </script>
 </body>

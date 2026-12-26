@@ -21,3 +21,9 @@ Het QR-scherm gebruikt automatisch de juiste link.
 ## 4. Vooraf
 - Klik op "Nieuwe quiz (alles leeg, ook teams)".
 - Doe een generale repetitie met je eigen telefoon.
+
+## Update: koppelcode, aanwezigheid en antwoorden-log
+
+Deze versie gebruikt drie nieuwe verzamelingen (`pres`, `codes`, `links`). Publiceer daarom **eenmalig** de nieuwe regels:
+Firebase-console > Firestore Database > tabblad **Regels** > plak de inhoud van `firestore.rules` > **Publiceren**.
+Doe dit voordat je de quiz gebruikt, anders werken koppelcode en groen/rood niet.

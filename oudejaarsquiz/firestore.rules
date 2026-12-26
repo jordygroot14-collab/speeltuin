@@ -12,6 +12,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Een telefoon is eigenaar van team {id} als het zijn eigen id is, of als de telefoon
+    // met een koppelcode aan dat team is gekoppeld (links/{uid}).
+    function owns(id) {
+      return signedIn() && (request.auth.uid == id
+        || (exists(/databases/$(database)/documents/links/$(request.auth.uid))
+            && get(/databases/$(database)/documents/links/$(request.auth.uid)).data.team == id));
+    }
+
     // Wie de juiste pincode kent, wordt quizmaster.
     match /hosts/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -29,14 +37,38 @@ service cloud.firestore {
     // Teams: een team beheert zijn eigen document, de quizmaster alles.
     match /teams/{id} {
       allow read: if signedIn();
-      allow create, update: if isHost() || (signedIn() && request.auth.uid == id);
+      allow create, update: if isHost() || owns(id);
       allow delete: if isHost();
     }
 
     // Antwoorden: een team ziet en schrijft alleen zijn eigen antwoorden, de quizmaster alles.
     match /answers/{id} {
-      allow read: if isHost() || (signedIn() && request.auth.uid == id);
-      allow create, update: if isHost() || (signedIn() && request.auth.uid == id);
+      allow read: if isHost() || owns(id);
+      allow create, update: if isHost() || owns(id);
+      allow delete: if isHost();
+    }
+
+    // Aanwezigheid (groen/rood): elk team schrijft zijn eigen levensteken, alleen de quizmaster ziet alles.
+    match /pres/{id} {
+      allow read: if isHost() || owns(id);
+      allow create, update: if owns(id);
+      allow delete: if isHost();
+    }
+
+    // Koppelcodes: alleen de quizmaster maakt ze; een telefoon kan een code opzoeken als hij hem kent.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update, delete: if isHost();
+    }
+
+    // Koppeling van een (nieuwe) telefoon aan een bestaand team, alleen met een geldige code.
+    match /links/{uid} {
+      allow read: if isHost() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/codes/$(request.resource.data.code))
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.team == request.resource.data.team
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.exp > request.time.toMillis();
       allow delete: if isHost();
     }
   }
