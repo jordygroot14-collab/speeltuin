@@ -420,18 +420,22 @@ function preloadFor(q){if(!q||!q.round)return;q.round.questions.forEach(x=>prelo
 let presAway=[],presLast=Date.now(),presLastQ=null,presWrote=0,presHidAt=null,presBusy=false;
 function presWrite(vis){if(isHost||!db||!myId||!teams[myId]||presBusy)return;presBusy=true;setTimeout(()=>{presBusy=false},15000);presWrote=Date.now();
  try{db.doc('pres/'+myId).set({at:Date.now(),vis:!!vis,away:presAway.slice(-40)}).then(()=>{presBusy=false},()=>{presBusy=false})}catch(e){presBusy=false}}
-function presTick(){if(isHost||!db||!myId||!teams[myId]||document.hidden)return;const n=Date.now();let force=false;
+let presPaused=false;
+function presTick(){if(isHost||!db||!myId||!teams[myId])return;
+ if(S.pause){presPaused=true;presLast=Date.now();presHidAt=null;return}   /* pauze: geen hartslag */
+ if(document.hidden)return;const n=Date.now();let force=false;
+ if(presPaused){presPaused=false;presLast=n;presBusy=false;presWrite(true);return}   /* na pauze: direct opnieuw inchecken */
  if(n-presLast>25000){presAway.push({s:presLast,e:n,q:presLastQ});force=true}
- presLast=n;presLastQ=S.qid||null;if(force||n-presWrote>45000){presBusy=false;presWrite(true)}}
-function presVis(){if(isHost||!db||!myId||!teams[myId])return;const n=Date.now();
+ presLast=n;presLastQ=S.qid||null;if(force||n-presWrote>90000){presBusy=false;presWrite(true)}}
+function presVis(){if(isHost||!db||!myId||!teams[myId]||S.pause)return;const n=Date.now();
  if(document.hidden){presHidAt=n;presBusy=false;presWrite(false)}
  else{if(presHidAt&&n-presHidAt>=5000)presAway.push({s:presHidAt,e:n,q:presLastQ});presHidAt=null;presLast=n;presBusy=false;presWrite(true)}}
-function presState(id){const p=pres[id];if(!p)return 'n';return (p.vis&&Date.now()-p.at<110000)?'g':'r'}
+function presState(id){const p=pres[id];if(!p)return 'n';if(S.pause)return 'p';return (p.vis&&Date.now()-p.at<200000)?'g':'r'}
 function awayList(id){const p=pres[id];return ((p&&p.away)||[]).filter(x=>x.e-x.s>=5000)}
 const fmtDur=ms=>{const s=Math.round(ms/1000);return s>=60?Math.floor(s/60)+'m'+String(s%60).padStart(2,'0')+'s':s+'s'};
 function paintPres(){if(!isHost)return;
  document.querySelectorAll('[data-pid]').forEach(el=>{const id=el.dataset.pid,st=presState(id);el.className='pd'+(st==='g'?' g':st==='r'?' r':'');
-  const al=awayList(id);el.title=st==='g'?'Actief':st==='r'?'Scherm verlaten of verbinding weg':'Nog niet gezien'});
+  const al=awayList(id);el.title=st==='g'?'Actief':st==='r'?'Scherm verlaten of verbinding weg':st==='p'?'Pauze: wordt opnieuw gecontroleerd na de pauze':'Nog niet gezien'});
  document.querySelectorAll('[data-pinfo]').forEach(el=>{const id=el.dataset.pinfo,al=awayList(id);el.textContent=al.length?'weg: '+al.length+'× ('+fmtDur(al.reduce((a,x)=>a+(x.e-x.s),0))+')':''});
  document.querySelectorAll('[data-pcode]').forEach(el=>{const is=issued[el.dataset.pcode];el.textContent=!is?'':is.done?' ✓ gekoppeld':is.exp>Date.now()?' code '+is.code:''})}
 async function claimCode(){const el=$('#lc'),m=$('#lcmsg');const code=((el&&el.value)||'').replace(/\D/g,'');if(code.length!==4){if(m)m.textContent='Vul de 4 cijfers van de quizmaster in.';return}
