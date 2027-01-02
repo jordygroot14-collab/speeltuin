@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isHost() {
+      return signedIn() && exists(/databases/$(database)/documents/hosts/$(request.auth.uid));
+    }
+
+    // De pincode staat in secret/pin (veld "pin"); alleen de regels zelf kunnen die lezen.
+    match /secret/{doc} {
+      allow read, write: if false;
+    }
+
+    // Een telefoon is eigenaar van team {id} als het zijn eigen id is, of als de telefoon
+    // met een koppelcode aan dat team is gekoppeld (links/{uid}).
+    function owns(id) {
+      return signedIn() && (request.auth.uid == id
+        || (exists(/databases/$(database)/documents/links/$(request.auth.uid))
+            && get(/databases/$(database)/documents/links/$(request.auth.uid)).data.team == id));
+    }
+
+    // Wie de juiste pincode kent, wordt quizmaster.
+    match /hosts/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.pin == get(/databases/$(database)/documents/secret/pin).data.pin;
+      allow delete: if false;
+    }
+
+    // Quizstatus, scores, vragen: iedereen leest, alleen de quizmaster schrijft.
+    match /quiz/{doc} {
+      allow read: if signedIn();
+      allow write: if isHost();
+    }
+
+    // Teams: een team beheert zijn eigen document, de quizmaster alles.
+    match /teams/{id} {
+      allow read: if signedIn();
+      allow create, update: if isHost() || owns(id);
+      allow delete: if isHost();
+    }
+
+    // Antwoorden: een team ziet en schrijft alleen zijn eigen antwoorden, de quizmaster alles.
+    match /answers/{id} {
+      allow read: if isHost() || owns(id);
+      allow create, update: if isHost() || owns(id);
+      allow delete: if isHost();
+    }
+
+    // Aanwezigheid (groen/rood): elk team schrijft zijn eigen levensteken, alleen de quizmaster ziet alles.
+    match /pres/{id} {
+      allow read: if isHost() || owns(id);
+      allow create, update: if owns(id);
+      allow delete: if isHost();
+    }
+
+    // Koppelcodes: alleen de quizmaster maakt ze; een telefoon kan een code opzoeken als hij hem kent.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update, delete: if isHost();
+    }
+
+    // Koppeling van een (nieuwe) telefoon aan een bestaand team, alleen met een geldige code.
+    match /links/{uid} {
+      allow read: if isHost() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/codes/$(request.resource.data.code))
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.team == request.resource.data.team
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.exp > request.time.toMillis();
+      allow delete: if isHost();
+    }
+
+    // ---------- KantineQuiz (eigen opslag, los van de eindejaarsquiz) ----------
+    function kqOwns(id) {
+      return signedIn() && (request.auth.uid == id
+        || (exists(/databases/$(database)/documents/kq_links/$(request.auth.uid))
+            && get(/databases/$(database)/documents/kq_links/$(request.auth.uid)).data.team == id));
+    }
+    match /kq_quiz/{doc} {
+      allow read: if signedIn();
+      allow write: if isHost();
+    }
+    match /kq_teams/{id} {
+      allow read: if signedIn();
+      allow create, update: if isHost() || kqOwns(id);
+      allow delete: if isHost();
+    }
+    match /kq_answers/{id} {
+      allow read: if isHost() || kqOwns(id);
+      allow create, update: if isHost() || kqOwns(id);
+      allow delete: if isHost();
+    }
+    match /kq_pres/{id} {
+      allow read: if isHost() || kqOwns(id);
+      allow create, update: if kqOwns(id);
+      allow delete: if isHost();
+    }
+    // Vaste teamcode: een team maakt hem een keer aan; de quizmaster ziet ze allemaal.
+    match /kq_teamcodes/{id} {
+      allow read: if isHost() || kqOwns(id);
+      allow create: if kqOwns(id);
+      allow delete: if isHost();
+    }
+    match /kq_codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if kqOwns(request.resource.data.team);
+      allow delete: if isHost() || kqOwns(resource.data.team);
+    }
+    match /kq_links/{uid} {
+      allow read: if isHost() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/kq_codes/$(request.resource.data.code))
+        && get(/databases/$(database)/documents/kq_codes/$(request.resource.data.code)).data.team == request.resource.data.team;
+      allow delete: if isHost();
+    }
+  }
+}
